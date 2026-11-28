@@ -5,17 +5,17 @@ milestone_name: Spec Compliance and Resilience
 current_phase: 9
 current_phase_name: Documentation and Release
 current_plan: 11
-status: executing
-stopped_at: Completed 09-10-PLAN.md
-last_updated: "2026-11-28T01:24:23.328Z"
+status: verifying
+stopped_at: Completed 09-11-PLAN.md — v1.1.0 shipped; Phase 9 ready for verification
+last_updated: "2026-11-28T17:41:13.557Z"
 last_activity: 2026-11-28
-last_activity_desc: "Plan 09-10 executed — the release mechanics landed: the hand-written CHANGELOG 1.1.0 entry with the seven (Phase N) suffixes scrubbed and the compare footers updated (TestProvenClaims green); both protos comment-scrubbed (DOC-21) with supkv.pb.go regenerated as a comment-only diff and buf gates green; .goreleaser.yaml demoted to goos:[linux] per ADR 0010/D-06 with the archive files: contract shipping docs/DEPLOYMENT.md + deploy/sup-kv.service and the sliced release header verified offline against the real CHANGELOG.md; syft v1.54.0 provisioned checksum-verified before the first green snapshot (2 Linux archives, no darwin, checksums + SBOMs); the seven-step release-procedure doc with THE ONE-WAY tag step reserved for 09-11; Q-09 dead-code verified at zero survivors"
-state_head: 10e2ade7705e6e05ff7b497dca8a8ddcddbe6edc
+last_activity_desc: "Plan 09-11 executed: full gate green, COMPLETE-52-52, snapshot inspected, v1.1.0 published and live binary identity verified (sup-kv v1.1.0 5db2106 go1.27.4)"
+state_head: 5db21066f17b5d4de1d5344be75ed74bdaa26cb9
 progress:
   total_phases: 9
   completed_phases: 8
   total_plans: 105
-  completed_plans: 104
+  completed_plans: 105
 ---
 
 # Project State
@@ -29,13 +29,13 @@ See: .planning/PROJECT.md (updated 2026-11-19)
 
 ## Current Position
 
-Phase: 9 (Documentation and Release) — EXECUTING
+Phase: 9 (Documentation and Release)
 Current Plan: 11
 Total Plans in Phase: 11
-Status: Ready to execute
-Last activity: 2026-11-28 — Plan 09-10 executed (the hand-written CHANGELOG 1.1.0 entry with the (Phase N) scrub, TestProvenClaims green; both protos comment-scrubbed with the pb.go regenerated comment-only; .goreleaser.yaml demoted to Linux-only archives per ADR 0010/D-06 carrying DEPLOYMENT.md + the systemd unit, the sliced release header verified offline; the snapshot gate green with checksum-verified syft v1.54.0; the release-procedure doc with the one-way tag step reserved for 09-11; Q-09 dead-code verified at zero survivors)
+Status: Phase complete — ready for verification
+Last activity: 2026-11-28 — Plan 09-11 executed: full gate green, COMPLETE-52-52, snapshot inspected, v1.1.0 published and live binary identity verified (sup-kv v1.1.0 5db2106 go1.27.4)
 
-Progress: [█████████▉] 99%
+Progress: [██████████] 100%
 
 ## Performance Metrics
 
@@ -166,6 +166,7 @@ Progress: [█████████▉] 99%
 | Phase 09 P08 | 40min | 3 tasks | 5 files |
 | Phase 09 P09 | 13min | 3 tasks | 8 files |
 | Phase 09 P10 | 18 min | 4 tasks | 6 files |
+| Phase 09 P11 | ~25 min (Tasks 1–2) + resumed Task 3 verification/close-out | 3 tasks | 4 files |
 
 ## Accumulated Context
 
@@ -566,6 +567,9 @@ Recent decisions affecting current work:
 - [Phase 09]: 09-10 DOCS-01/DOCS-10 REQUIREMENTS flips stay Pending despite requirements.ready-ids reporting both ready — the #2388 shared-ID gate is applied per the recorded premature-flip precedent because 09-11 also declares both and has no summary; the last declaring plan's close-out re-evaluates — the maintainer hand-reverted the 09-08 close-out's premature Complete flips and recorded that later plans must re-evaluate at their own close-out; flipping now would repeat the exact mistake while 09-11's release clauses are still open
 - [Phase 09]: 09-10 CONTRIBUTING.md gains the release-procedure pointer although the plan's files_modified omitted it — 09-09's recorded decision states the pointer is deferred to this plan; verified first that no Go test pins CONTRIBUTING.md content (Rule-2 classed deviation, recorded in 09-10-SUMMARY) — skipping it would leave the cross-plan contract unfulfilled and the procedure doc undiscoverable from the dev-loop doc
 - [Phase 09]: 09-10 Q-09 dead-code verification recorded (D-09/XPORT-13 closure evidence) — five probes, zero survivors: lastLocal 0, ownHandle 0, func Parse in internal/app/persist 0, the cover identifier 0 (five surviving grep lines are comment prose using the verb per research section 8's identifier-vs-prose distinction), fsync_darwin.go gone; verify-then-record, no deletions — Phase 3's rewrites already removed the targets, so the expected zero-survivor state is the evidence; inventing deletions would fabricate history
+- [Phase 09]: red-runner disposition (maintainer): the R-01 powersave miss is a host-speed condition; under the maintainer-authorized performance governor (restored after), scripts/red-runner ran 7/7 green with both mutants killed on 2026-11-28 (~06:00Z). Evidence directories were deleted by maintainer decision and are not fabricated.
+- [Phase 09]: publication and continuation were explicitly approved by the maintainer ('публикуй', then 'продолжай'); the already-published v1.1.0 tag/release were verified in place and never re-tagged or re-pushed.
+- [Phase 09]: checkpoint record PR #38 landed the summary as merge commit 5db2106, which annotated tag v1.1.0 names; the final planning-only close-out follows the same PR-only record flow and leaves the tag untouched.
 
 ### Pending Todos
 
@@ -588,7 +592,7 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-11-28T01:22:06.085Z
-Stopped at: Completed 09-10-PLAN.md
+Last session: 2026-11-28T17:41:12.237Z
+Stopped at: Completed 09-11-PLAN.md — v1.1.0 shipped; Phase 9 ready for verification
 Resume file: None
-Next action: Execute 09-11-PLAN.md (the final release plan: gates on master, the snapshot re-run, the one-way v1.1.0 tag behind its publication checkpoint, release-body verification)
+Next action: Run Phase 9 verification and milestone close-out for the shipped v1.1.0 release
