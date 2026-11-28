@@ -1,6 +1,7 @@
 package main_test
 
 import (
+	"errors"
 	"fmt"
 	"os"
 	"path"
@@ -50,8 +51,12 @@ var mandatoryArchiveDocs = []string{
 }
 
 var (
-	markdownInlineLink = regexp.MustCompile(`!?\[[^\]]*\]\(\s*(?:<([^>]+)>|([^\s)]+))(?:\s+(?:"[^"]*"|'[^']*'))?\s*\)`)
-	markdownReference  = regexp.MustCompile(`(?m)^\s{0,3}\[[^\]]+\]:\s*(?:<([^>]+)>|(\S+))`)
+	errArchiveFileEntry      = errors.New("archives.files entry is not a string list item")
+	errArchiveFileSelector   = errors.New("unsupported archives.files selector")
+	errArchiveFileQuote      = errors.New("invalid quoted archives.files selector")
+	errNoArchiveFileSelector = errors.New("archives.files contains no string selectors")
+	markdownInlineLink       = regexp.MustCompile(`!?\[[^\]]*\]\(\s*(?:<([^>]+)>|([^\s)]+))(?:\s+(?:"[^"]*"|'[^']*'))?\s*\)`)
+	markdownReference        = regexp.MustCompile(`(?m)^\s{0,3}\[[^\]]+\]:\s*(?:<([^>]+)>|(\S+))`)
 )
 
 // parseArchiveFileGlobs reads the string entries under archives[].files. The
@@ -80,18 +85,18 @@ func parseArchiveFileGlobs(raw string) ([]string, error) {
 			inFiles = false
 			continue
 		}
-		if inFiles {
-			if indent > filesIndent {
-				if !strings.HasPrefix(trimmed, "- ") {
-					return nil, fmt.Errorf("archives.files entry %q is not a string list item", trimmed)
-				}
-				glob, err := archiveFileSelector(strings.TrimSpace(strings.TrimPrefix(trimmed, "- ")))
-				if err != nil {
-					return nil, err
-				}
-				globs = append(globs, glob)
-				continue
+		if inFiles && indent > filesIndent {
+			if !strings.HasPrefix(trimmed, "- ") {
+				return nil, fmt.Errorf("%w: %q", errArchiveFileEntry, trimmed)
 			}
+			glob, err := archiveFileSelector(strings.TrimSpace(strings.TrimPrefix(trimmed, "- ")))
+			if err != nil {
+				return nil, err
+			}
+			globs = append(globs, glob)
+			continue
+		}
+		if inFiles {
 			inFiles = false
 		}
 		if indent == 2 && strings.HasPrefix(trimmed, "-") {
@@ -103,14 +108,14 @@ func parseArchiveFileGlobs(raw string) ([]string, error) {
 		}
 	}
 	if len(globs) == 0 {
-		return nil, fmt.Errorf("archives.files contains no string selectors")
+		return nil, errNoArchiveFileSelector
 	}
 	return globs, nil
 }
 
 func archiveFileSelector(entry string) (string, error) {
 	if entry == "" || strings.HasPrefix(entry, "{") || strings.Contains(entry, ": ") || strings.Contains(entry, "{{") {
-		return "", fmt.Errorf("unsupported archives.files selector %q — use a plain string glob so archive paths stay predictable", entry)
+		return "", fmt.Errorf("%w %q — use a plain string glob so archive paths stay predictable", errArchiveFileSelector, entry)
 	}
 	if strings.HasPrefix(entry, `"`) {
 		value, err := strconv.Unquote(entry)
@@ -121,7 +126,7 @@ func archiveFileSelector(entry string) (string, error) {
 	}
 	if strings.HasPrefix(entry, "'") {
 		if len(entry) < 2 || !strings.HasSuffix(entry, "'") {
-			return "", fmt.Errorf("invalid single-quoted archives.files selector %q", entry)
+			return "", fmt.Errorf("%w: %q", errArchiveFileQuote, entry)
 		}
 		return strings.ReplaceAll(entry[1:len(entry)-1], "''", "'"), nil
 	}
@@ -261,7 +266,8 @@ func TestReleaseArchiveDocumentationCoverage(t *testing.T) {
 	}
 	var problems []string
 	for file := range required {
-		if _, err := os.Stat(filepath.Join(repoRoot, filepath.FromSlash(file))); err != nil {
+		_, err := os.Stat(filepath.Join(repoRoot, filepath.FromSlash(file)))
+		if err != nil {
 			problems = append(problems, fmt.Sprintf("required archive file %s is missing: %v", file, err))
 			continue
 		}

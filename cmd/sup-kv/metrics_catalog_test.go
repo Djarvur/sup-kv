@@ -270,9 +270,9 @@ func TestMetricsReferenceCatalog(t *testing.T) {
 		t.Fatalf("the %s section carries %d rows, below the %d-row floor — the cross-check would pass vacuously", metricsReferenceHeading, len(rows), minReferenceRows)
 	}
 	complaints, labelChecks := checkReferenceFamilies(vocab, rows)
-	for _, token := range supkvFamilyPattern.FindAllString(section, -1) {
-		if _, exported := vocab[token]; !exported {
-			complaints = append(complaints, fmt.Sprintf("the reference names %s, which the exporter does not render (direction B)", token))
+	for _, family := range supkvFamilyPattern.FindAllString(section, -1) {
+		if _, exported := vocab[family]; !exported {
+			complaints = append(complaints, fmt.Sprintf("the reference names %s, which the exporter does not render (direction B)", family))
 		}
 	}
 	if labelChecks < minLabelValueChecks {
@@ -407,17 +407,17 @@ func logCatalogProblems(source map[catalogRow]struct{}, documented []catalogRow)
 	var problems []string
 	for _, row := range documented {
 		if _, duplicate := docSet[row]; duplicate {
-			problems = append(problems, fmt.Sprintf("catalog repeats %s `%s`", row.level, row.literal))
+			problems = append(problems, fmt.Sprintf("catalog repeats %s %#q", row.level, row.literal))
 			continue
 		}
 		docSet[row] = struct{}{}
 		if _, emitted := source[row]; !emitted {
-			problems = append(problems, fmt.Sprintf("catalog literal `%s` is documented at %s but main.go has no such static call", row.literal, row.level))
+			problems = append(problems, fmt.Sprintf("catalog literal %#q is documented at %s but main.go has no such static call", row.literal, row.level))
 		}
 	}
 	for row := range source {
 		if _, documented := docSet[row]; !documented {
-			problems = append(problems, fmt.Sprintf("main.go emits `%s` at %s but the catalog has no row", row.literal, row.level))
+			problems = append(problems, fmt.Sprintf("main.go emits %#q at %s but the catalog has no row", row.literal, row.level))
 		}
 	}
 	return problems

@@ -56,7 +56,13 @@ const (
 // statusGrammar full-matches the complete registry vocabulary. Payloads are
 // mandatory and shaped: requirement IDs are PREFIX-NUMBER, accepted decisions
 // are either ADR NNNN or 14.N, and no suffix or empty payload is accepted.
-var statusGrammar = regexp.MustCompile(`^(?:implemented|fixed-in-v1\.1\([A-Z][A-Z0-9]*-[0-9]+\)|accepted-deviation\((?:ADR [0-9]{4}|14\.[0-9]+)\)|consumer-zone|superseded-by-amendment|deferred-v2\([A-Z][A-Z0-9]*-[0-9]+\))$`)
+var statusGrammar = regexp.MustCompile(
+	`^(?:implemented|` +
+		`fixed-in-v1\.1\([A-Z][A-Z0-9]*-[0-9]+\)|` +
+		`accepted-deviation\((?:ADR [0-9]{4}|14\.[0-9]+)\)|` +
+		`consumer-zone|superseded-by-amendment|` +
+		`deferred-v2\([A-Z][A-Z0-9]*-[0-9]+\))$`,
+)
 
 // registryRow is one parsed table row of the deviation registry.
 type registryRow struct {
