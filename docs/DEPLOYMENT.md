@@ -116,11 +116,14 @@ state directory.
 **bind is where this node listens; broadcast is where it sends**:
 
 - `--bind-addr 0.0.0.0:7900` — the UDP socket the node receives on. The
-  wildcard bind is the deployment default: a broadcast datagram is accepted
-  only by a wildcard or broadcast-address-bound socket, so a **non-wildcard
-  bind warns at startup** (`Bind address is not a wildcard: broadcast
-  datagrams are not received`) and the node then hears only unicast —
-  replicas will not converge with it. Keep the wildcard on every board.
+  wildcard bind is the deployment default for the canonical broadcast
+  topology: a segment-broadcast datagram is accepted only by a wildcard or
+  broadcast-address-bound socket. A **non-wildcard bind warns at startup**
+  (`Bind address is not a wildcard: broadcast datagrams are not received`).
+  With a segment-broadcast destination, that node then hears only unicast and
+  will not converge with its broadcast-only peers. Keep the wildcard on every
+  board in that topology; the two-board unicast alternative below remains
+  valid with an interface-specific bind.
 - `--broadcast-addr <segment-broadcast>:7900` — the UDP destination every
   write, `Hello` and sync chunk is sent to. The segment broadcast address
   is what makes one datagram reach all boards; the port is the same

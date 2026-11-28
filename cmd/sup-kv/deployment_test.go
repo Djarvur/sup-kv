@@ -453,3 +453,29 @@ func TestDeploymentMetricsSafety(t *testing.T) {
 		}
 	}
 }
+
+// TestDeploymentUnicastWarningScope keeps the non-wildcard warning scoped to
+// segment-broadcast destinations without rejecting the documented two-board
+// unicast alternative.
+func TestDeploymentUnicastWarningScope(t *testing.T) {
+	t.Parallel()
+
+	raw, err := os.ReadFile(deploymentDocPath)
+	if err != nil {
+		t.Fatalf("read %s: %v", deploymentDocPath, err)
+	}
+	doc := strings.Join(strings.Fields(string(raw)), " ")
+	for _, anchor := range []string{
+		"wildcard bind is the deployment default for the canonical broadcast topology",
+		"With a segment-broadcast destination",
+		"will not converge with its broadcast-only peers",
+		"two-board unicast alternative below remains valid with an interface-specific bind",
+	} {
+		if !strings.Contains(doc, anchor) {
+			t.Errorf("%s does not contain %q — the non-wildcard convergence warning lost its broadcast-only scope", deploymentDocPath, anchor)
+		}
+	}
+	if strings.Contains(doc, "replicas will not converge with it") {
+		t.Errorf("%s still rejects every non-wildcard bind, contradicting its unicast alternative", deploymentDocPath)
+	}
+}
