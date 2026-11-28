@@ -120,18 +120,44 @@ ls dist/
 #     sup-kv_linux_arm64_v8.0
 ```
 
-Each archive carries the binary and the deployment artifacts (D-05's archive
-contract):
+Each archive carries the binary, the root references and unit, and all 26
+required `docs/` pages (plus the linked root `AGENTS.md`):
 
 ```bash
 tar tzf dist/sup-kv_*Linux_x86_64.tar.gz
 tar tzf dist/sup-kv_*Linux_arm64.tar.gz
 # expected, for BOTH archives:
+#     AGENTS.md
 #     CHANGELOG.md
 #     LICENSE
 #     README.md
 #     deploy/sup-kv.service
+#     docs/04-MULTI-NODE.md
+#     docs/API.md
+#     docs/ARCHITECTURE.md
+#     docs/CONFIGURATION.md
 #     docs/DEPLOYMENT.md
+#     docs/EXAMPLES.md
+#     docs/FORMATS.md
+#     docs/IDEA.md
+#     docs/OPERATIONS.md
+#     docs/PERFORMANCE.md
+#     docs/SIMULATOR.md
+#     docs/SPEC-DEVIATIONS.md
+#     docs/adr/0001-snapshot-load-full-rollback.md
+#     docs/adr/0002-create-if-absent-blocked-by-tombstone.md
+#     docs/adr/0003-dump-policy-unchanged.md
+#     docs/adr/0004-no-conflict-journal.md
+#     docs/adr/0005-interface-closed-until-full-key-list.md
+#     docs/adr/0006-startup-gate-empty-wait.md
+#     docs/adr/0007-public-proto-consumer-zone.md
+#     docs/adr/0008-metrics-off-by-default.md
+#     docs/adr/0009-multi-node-support.md
+#     docs/adr/0010-darwin-development-only.md
+#     docs/adr/0011-value-limit-60kib-kept.md
+#     docs/adr/0012-equal-version-tiebreak.md
+#     docs/adr/README.md
+#     docs/reviews/2026-11-19-v1.0/REVIEW.md
 #     sup-kv
 ```
 

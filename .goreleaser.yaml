@@ -41,15 +41,20 @@ archives:
       {{ .ProjectName }}_{{ .Version }}_{{ title .Os }}_{{ if eq .Arch "amd64" }}x86_64{{ else }}{{ .Arch }}{{ end }}
     # Defining files: replaces goreleaser's default license*/readme*/changelog*
     # globs (the defaults apply only when files is empty), so the defaults are
-    # listed explicitly beside the deployment artifacts and the archive paths
-    # are predictable: README.md, LICENSE and CHANGELOG.md at the archive
-    # root, the deployment guide under docs/, the systemd unit under deploy/
-    # (DOC-05's tar tzf acceptance).
+    # listed explicitly beside the deployment and documentation artifacts.
+    # GoReleaser v2.20.2 evaluates each string as a fileglob and preserves its
+    # repo-relative path when no dst is set (internal/archivefiles/archivefiles.go):
+    # docs/*.md covers the operator pages, docs/adr/*.md covers the ADR index and
+    # 0001..0012, and the linked v1.0 review is explicit. The archive-content
+    # test parses these globs and the README/DEPLOYMENT Markdown link closure.
     files:
       - README.md
+      - AGENTS.md
       - LICENSE
       - CHANGELOG.md
-      - docs/DEPLOYMENT.md
+      - docs/*.md
+      - docs/adr/*.md
+      - docs/reviews/2026-11-19-v1.0/REVIEW.md
       - deploy/sup-kv.service
 
 release:
