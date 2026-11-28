@@ -195,20 +195,40 @@ surprises left.
 ## 6. Release verification
 
 ```bash
-gh release view v1.1.0
-# expected — the body:
-#   - starts with the sliced CHANGELOG section: "## [1.1.0] - <date>" followed by
-#     the milestone paragraph and the Added/Changed/Fixed bullets;
-#   - contains neither "[Unreleased]" nor any "(Phase " text.
-# expected — the assets: exactly the two Linux archives, their two .sbom.json
-#   files and checksums.txt — the same set step 4 inspected.
-gh release view v1.1.0 | grep -c 'Unreleased'   # expected: 0
-gh release view v1.1.0 | grep -c '(Phase '      # expected: 0
+gh release view v1.1.0 --json assets --jq '.assets[].name' | LC_ALL=C sort
+# expected — exactly the same four assets inspected in step 4:
+#   checksums.txt
+#   sup-kv_1.1.0_Linux_arm64.tar.gz
+#   sup-kv_1.1.0_Linux_arm64.tar.gz.sbom.json
+#   sup-kv_1.1.0_Linux_x86_64.tar.gz
+#   sup-kv_1.1.0_Linux_x86_64.tar.gz.sbom.json
+
+# Intended body: the complete 1.1.0 CHANGELOG section, including the blank
+# separator line before 1.0.0. No filtering or substring checks.
+awk '
+  /^## \[1\.1\.0\]/ { copy = 1 }
+  /^## \[1\.0\.0\]/ { exit }
+  copy { print }
+' CHANGELOG.md > /tmp/sup-kv-intended-body.md
+
+# Exact API body: gh's --jq printer adds one newline, so remove exactly that
+# one. Then normalize only an absent final newline to one; existing newlines
+# are never collapsed or stripped.
+gh release view v1.1.0 --json body --jq .body |
+  perl -0pe 's/\n\z//' > /tmp/sup-kv-published-body.raw
+perl -0pe '$_ .= "\n" unless /\n\z/' \
+  /tmp/sup-kv-published-body.raw > /tmp/sup-kv-published-body.md
+
+cmp /tmp/sup-kv-intended-body.md /tmp/sup-kv-published-body.md
+# expected: exit 0 and no output — the COMPLETE bodies are identical.
 ```
 
-The verbatim body and asset list are recorded at the v1.1.0 run. The body is the
-sliced `[1.1.0]` CHANGELOG section by construction (the release-header template), so
-these checks verify the slice plus the scrub survived the real release.
+The live v1.1.0 body was already corrected to the exact 1.1.0 slice with no
+generated `## Changelog`; the recorded release-body capture is 5,314 bytes,
+including its final newline. This full-body comparison replaces the old
+`[Unreleased]`/`(Phase ` substring checks, which could not detect an appended
+generated changelog. The intended slice and the published body must match in
+full; only the final-newline presence normalized above is allowed to differ.
 
 ## 7. Post-release
 

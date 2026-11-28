@@ -316,3 +316,24 @@ func TestArchiveGlobSemantics(t *testing.T) {
 		})
 	}
 }
+
+// TestReleaseBodyPolicy prevents the generated commit changelog from returning
+// to this release line while retaining the hand-written CHANGELOG slice header.
+func TestReleaseBodyPolicy(t *testing.T) {
+	t.Parallel()
+
+	raw, err := os.ReadFile(releaseConfigPath)
+	if err != nil {
+		t.Fatalf("read %s: %v", releaseConfigPath, err)
+	}
+	config := string(raw)
+	disabled := regexp.MustCompile(`(?m)^changelog:\n[ \t]+disable:[ \t]+true[ \t]*$`)
+	if !disabled.MatchString(config) {
+		t.Fatalf("%s must set changelog.disable: true so no generated commit section is appended", releaseConfigPath)
+	}
+	for _, anchor := range []string{"header: '{{ $full := mustReadFile \"CHANGELOG.md\" }}", "## [1.1.0]"} {
+		if !strings.Contains(config, anchor) {
+			t.Fatalf("%s lost release-body anchor %q — the hand-written 1.1.0 slice must remain the complete body", releaseConfigPath, anchor)
+		}
+	}
+}

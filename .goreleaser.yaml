@@ -57,6 +57,15 @@ archives:
       - docs/reviews/2026-11-19-v1.0/REVIEW.md
       - deploy/sup-kv.service
 
+# T-09-34: this release line publishes only the hand-written release.header
+# slice below. GoReleaser v2.20.2 supports changelog.disable as a string or
+# boolean (pkg/config/config.go:1296-1303); the changelog pipe skips generation
+# when true (internal/pipe/changelog/changelog.go:47-53), while the release pipe
+# still renders release.Header independently (internal/pipe/release/body.go:48-66).
+# Official reference: https://goreleaser.com/customization/changelog/#disable
+changelog:
+  disable: true
+
 release:
   # The v2.20.2 schema: header is a plain template string — the historical
   # `header.from_file` map form was removed in the v2 line (verified against
