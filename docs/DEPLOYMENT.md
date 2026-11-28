@@ -375,9 +375,10 @@ keep accepting writes the whole time — AP):
    (final confirmed dump, exit code 0).
 2. **Copy the dump** to the replacement board's state directory — the main
    generation is enough; copying `.prev` as well keeps the fallback chain.
-   Keep the **same `--node-id`**: the identity is part of every record
-   version the board wrote, and a copy under a new id would present old
-   writes as new ones.
+   Keep the **same `--node-id`** to preserve write attribution and avoid a
+   node-id collision. Loading does not rewrite stored versions: loaded
+   versions remain unchanged, and only subsequent local writes use the
+   replacement's configured ID.
 3. **Start the new node** with the same argument set and the dump at the
    same `--dump-path`.
 

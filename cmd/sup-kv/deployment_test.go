@@ -479,3 +479,30 @@ func TestDeploymentUnicastWarningScope(t *testing.T) {
 		t.Errorf("%s still rejects every non-wildcard bind, contradicting its unicast alternative", deploymentDocPath)
 	}
 }
+
+// TestDeploymentReplacementIdentity keeps the stable-id recommendation while
+// stating the loader/store contract: old versions are unchanged and only new
+// local writes carry the replacement's configured identity.
+func TestDeploymentReplacementIdentity(t *testing.T) {
+	t.Parallel()
+
+	raw, err := os.ReadFile(deploymentDocPath)
+	if err != nil {
+		t.Fatalf("read %s: %v", deploymentDocPath, err)
+	}
+	doc := strings.Join(strings.Fields(string(raw)), " ")
+	for _, anchor := range []string{
+		"same `--node-id`",
+		"preserve write attribution and avoid a node-id collision",
+		"Loading does not rewrite stored versions",
+		"loaded versions remain unchanged",
+		"only subsequent local writes use the replacement's configured ID",
+	} {
+		if !strings.Contains(doc, anchor) {
+			t.Errorf("%s does not contain %q — the node-replacement identity rationale drifted", deploymentDocPath, anchor)
+		}
+	}
+	if strings.Contains(doc, "a copy under a new id would present old writes as new ones") {
+		t.Errorf("%s still claims loading rewrites old write identity", deploymentDocPath)
+	}
+}
