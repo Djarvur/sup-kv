@@ -53,17 +53,10 @@ const (
 	unclosedMarker = "fixed-in-v1.1("
 )
 
-// statusEnum is the fixed status vocabulary a table cell may carry. The
-// unclosed fixed-in-v1.1( marker is deliberately absent: a row carrying it is
-// the gate's named failure, and any other unknown status is a typo the gate
-// must reject — the gate cannot pass on an unparseable table.
-var statusEnum = []string{
-	"implemented",
-	"accepted-deviation(",
-	"consumer-zone",
-	"superseded-by-amendment",
-	"deferred-v2(",
-}
+// statusGrammar full-matches the complete registry vocabulary. Payloads are
+// mandatory and shaped: requirement IDs are PREFIX-NUMBER, accepted decisions
+// are either ADR NNNN or 14.N, and no suffix or empty payload is accepted.
+var statusGrammar = regexp.MustCompile(`^(?:implemented|fixed-in-v1\.1\([A-Z][A-Z0-9]*-[0-9]+\)|accepted-deviation\((?:ADR [0-9]{4}|14\.[0-9]+)\)|consumer-zone|superseded-by-amendment|deferred-v2\([A-Z][A-Z0-9]*-[0-9]+\))$`)
 
 // registryRow is one parsed table row of the deviation registry.
 type registryRow struct {
@@ -109,14 +102,51 @@ func parseRegistryRows(raw string) []registryRow {
 	return rows
 }
 
-// hasStatusVocabulary reports whether the status cell is inside the enum.
+// hasStatusVocabulary reports whether the whole status cell matches the
+// complete grammar, including any required payload.
 func hasStatusVocabulary(status string) bool {
-	for _, allowed := range statusEnum {
-		if strings.HasPrefix(status, allowed) {
-			return true
-		}
+	return statusGrammar.MatchString(status)
+}
+
+// TestStatusVocabularyGrammar is the mutation-proof matrix for the registry
+// grammar: valid forms pass, while malformed suffixes and empty or arbitrary
+// payloads fail.
+func TestStatusVocabularyGrammar(t *testing.T) {
+	t.Parallel()
+
+	for _, tt := range []struct {
+		status string
+		valid  bool
+	}{
+		{status: "implemented", valid: true},
+		{status: "fixed-in-v1.1(XPORT-03)", valid: true},
+		{status: "accepted-deviation(ADR 0012)", valid: true},
+		{status: "accepted-deviation(14.10)", valid: true},
+		{status: "consumer-zone", valid: true},
+		{status: "superseded-by-amendment", valid: true},
+		{status: "deferred-v2(SNAP-01)", valid: true},
+		{status: "implemented-garbage"},
+		{status: "implemented extra"},
+		{status: "fixed-in-v1.1()"},
+		{status: "fixed-in-v1.1(XPORT-03)-garbage"},
+		{status: "accepted-deviation()"},
+		{status: "accepted-deviation(02-RESEARCH A2)"},
+		{status: "accepted-deviation(ADR 12)"},
+		{status: "accepted-deviation(ADR0001)"},
+		{status: "accepted-deviation(14.)"},
+		{status: "accepted-deviation(ADR 0012)garbage"},
+		{status: "consumer-zone-garbage"},
+		{status: "superseded-by-amendment-garbage"},
+		{status: "deferred-v2()"},
+		{status: "deferred-v2(SNAP-01)garbage"},
+	} {
+		t.Run(tt.status, func(t *testing.T) {
+			t.Parallel()
+			if got := hasStatusVocabulary(tt.status); got != tt.valid {
+				t.Fatalf("hasStatusVocabulary(%q) = %t, want %t", tt.status, got, tt.valid)
+			}
+		})
 	}
-	return false
 }
 
 // TestSpecDeviationsNoUnclosedRows is the milestone exit criterion: zero
