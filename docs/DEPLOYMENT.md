@@ -116,11 +116,14 @@ state directory.
 **bind is where this node listens; broadcast is where it sends**:
 
 - `--bind-addr 0.0.0.0:7900` — the UDP socket the node receives on. The
-  wildcard bind is the deployment default: a broadcast datagram is accepted
-  only by a wildcard or broadcast-address-bound socket, so a **non-wildcard
-  bind warns at startup** (`Bind address is not a wildcard: broadcast
-  datagrams are not received`) and the node then hears only unicast —
-  replicas will not converge with it. Keep the wildcard on every board.
+  wildcard bind is the deployment default for the canonical broadcast
+  topology: a segment-broadcast datagram is accepted only by a wildcard or
+  broadcast-address-bound socket. A **non-wildcard bind warns at startup**
+  (`Bind address is not a wildcard: broadcast datagrams are not received`).
+  With a segment-broadcast destination, that node then hears only unicast and
+  will not converge with its broadcast-only peers. Keep the wildcard on every
+  board in that topology; the two-board unicast alternative below remains
+  valid with an interface-specific bind.
 - `--broadcast-addr <segment-broadcast>:7900` — the UDP destination every
   write, `Hello` and sync chunk is sent to. The segment broadcast address
   is what makes one datagram reach all boards; the port is the same
@@ -288,9 +291,12 @@ The metrics/debug endpoint is **off unless `--metrics-addr` is set** (or its
   beyond loopback as plaintext** — the unit example keeps
   `--metrics-addr 127.0.0.1:7902` for a local scraper.
 
-For scraping from **another host**, turn on the mutual-TLS triple — the
-three env-only knobs (no flags), all-or-nothing, any partial set is a
-startup error:
+For scraping from **another host**, first set `--metrics-addr` (or
+`SUPKV_METRICS_ADDR`) to an explicitly reachable interface/address and restrict
+who can reach it with the host or network firewall. mTLS secures the listener
+and authenticates scraping clients; it does not expose a listener that is still
+bound to loopback. Then turn on the mutual-TLS triple — the three env-only
+knobs (no flags), all-or-nothing, any partial set is a startup error:
 
 | Knob | File format |
 |---|---|
@@ -369,9 +375,10 @@ keep accepting writes the whole time — AP):
    (final confirmed dump, exit code 0).
 2. **Copy the dump** to the replacement board's state directory — the main
    generation is enough; copying `.prev` as well keeps the fallback chain.
-   Keep the **same `--node-id`**: the identity is part of every record
-   version the board wrote, and a copy under a new id would present old
-   writes as new ones.
+   Keep the **same `--node-id`** to preserve write attribution and avoid a
+   node-id collision. Loading does not rewrite stored versions: loaded
+   versions remain unchanged, and only subsequent local writes use the
+   replacement's configured ID.
 3. **Start the new node** with the same argument set and the dump at the
    same `--dump-path`.
 
@@ -426,9 +433,10 @@ ExecStart=/usr/local/bin/sup-kv --node-id 1 --bind-addr 0.0.0.0:7900 --broadcast
 - `--grpc-addr 0.0.0.0:7901` — the API on the LAN (the flag's own default
   is loopback-only); the segment is the trust boundary
   ([docs/OPERATIONS.md](OPERATIONS.md) `## Trust model`);
-- `--metrics-addr 127.0.0.1:7902` — plaintext metrics kept on loopback;
-  another-host scraping turns on the `SUPKV_METRICS_*` triple (Metrics
-  setup above).
+- `--metrics-addr 127.0.0.1:7902` — plaintext metrics kept on the safe loopback
+  default for a local scraper; another-host scraping requires an explicitly
+  reachable `--metrics-addr`, network restrictions and the `SUPKV_METRICS_*`
+  mTLS triple (Metrics setup above).
 
 **Exit codes and the restart policy** — the unit encodes
 [docs/OPERATIONS.md](OPERATIONS.md) `## Lifecycle and exit codes`:

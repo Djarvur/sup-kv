@@ -198,7 +198,7 @@ build on it.
 
 Six depguard rules in `.golangci.yml` hold the layering — the machine form
 of the architecture. The written justifications (including the one allowed
-composition edge) are recorded in [AGENTS.md](AGENTS.md); this section names
+composition edge) are recorded in [AGENTS.md](../AGENTS.md); this section names
 what each rule forbids and stops there — AGENTS.md, not this file, is where
 the boundary contract lives.
 
@@ -283,7 +283,7 @@ of each pattern.
 ## Where to go next
 
 - Conventions, the recorded deviations and the dependency policy live in
-  [AGENTS.md](AGENTS.md) — the canonical conventions file; the boundaries
+  [AGENTS.md](../AGENTS.md) — the canonical conventions file; the boundaries
   above are its machine form, not a restatement of it.
 - Operating a cluster: [docs/OPERATIONS.md](OPERATIONS.md) (trust model,
   failure behaviour, runbooks, metrics, log catalog).

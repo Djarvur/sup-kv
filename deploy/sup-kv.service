@@ -33,9 +33,10 @@ RestartPreventExitStatus=2
 RestartSec=2
 # Optional knobs (docs/CONFIGURATION.md ## Environment-only (no flag)):
 # the structured log level and the metrics endpoint's mTLS certificate triple —
-# the three certificate paths are all-or-nothing. With none set the metrics
-# listener serves plaintext on the address given; the ExecStart keeps it on
-# loopback, and the triple is how a scraper reaches it from another host.
+# the three certificate paths are all-or-nothing. mTLS secures the listener and
+# authenticates scraping clients; it does not expose a loopback listener. Remote
+# scraping needs an explicitly reachable --metrics-addr plus network restrictions.
+# The ExecStart keeps the safe loopback default for a local scraper.
 #Environment=SUPKV_LOG_LEVEL=info
 #Environment=SUPKV_METRICS_CERT=/etc/sup-kv/metrics-cert.pem
 #Environment=SUPKV_METRICS_KEY=/etc/sup-kv/metrics-key.pem

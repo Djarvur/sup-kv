@@ -400,3 +400,109 @@ func TestDeploymentUnitConsistency(t *testing.T) {
 		}
 	}
 }
+
+// TestDeploymentMetricsSafety keeps the remote-scrape instructions explicit:
+// mTLS authenticates and encrypts, while reachability still depends on the bind
+// address and network policy. Loopback remains the shipped safe default.
+func TestDeploymentMetricsSafety(t *testing.T) {
+	t.Parallel()
+
+	deploy, err := os.ReadFile(deploymentDocPath)
+	if err != nil {
+		t.Fatalf("read %s: %v", deploymentDocPath, err)
+	}
+	unit, err := os.ReadFile(unitPath)
+	if err != nil {
+		t.Fatalf("read %s: %v", unitPath, err)
+	}
+	for _, check := range []struct {
+		path      string
+		content   string
+		anchors   []string
+		forbidden string
+	}{
+		{
+			path:    deploymentDocPath,
+			content: string(deploy),
+			anchors: []string{
+				"explicitly reachable interface/address",
+				"restrict who can reach it with the host or network firewall",
+				"mTLS secures the listener and authenticates scraping clients; it does not expose a listener that is still bound to loopback",
+			},
+			forbidden: "another-host scraping turns on the `SUPKV_METRICS_*` triple",
+		},
+		{
+			path:    unitPath,
+			content: string(unit),
+			anchors: []string{
+				"mTLS secures the listener and authenticates scraping clients; it does not expose a loopback listener",
+				"Remote scraping needs an explicitly reachable --metrics-addr plus network restrictions",
+				"safe loopback default",
+			},
+			forbidden: "the triple is how a scraper reaches it from another host",
+		},
+	} {
+		normalized := strings.Join(strings.Fields(strings.ReplaceAll(check.content, "# ", "")), " ")
+		for _, anchor := range check.anchors {
+			if !strings.Contains(normalized, anchor) {
+				t.Errorf("%s does not contain %q — the remote metrics safety contract drifted", check.path, anchor)
+			}
+		}
+		if strings.Contains(normalized, check.forbidden) {
+			t.Errorf("%s still contains %q — mTLS alone cannot make a loopback listener remotely reachable", check.path, check.forbidden)
+		}
+	}
+}
+
+// TestDeploymentUnicastWarningScope keeps the non-wildcard warning scoped to
+// segment-broadcast destinations without rejecting the documented two-board
+// unicast alternative.
+func TestDeploymentUnicastWarningScope(t *testing.T) {
+	t.Parallel()
+
+	raw, err := os.ReadFile(deploymentDocPath)
+	if err != nil {
+		t.Fatalf("read %s: %v", deploymentDocPath, err)
+	}
+	doc := strings.Join(strings.Fields(string(raw)), " ")
+	for _, anchor := range []string{
+		"wildcard bind is the deployment default for the canonical broadcast topology",
+		"With a segment-broadcast destination",
+		"will not converge with its broadcast-only peers",
+		"two-board unicast alternative below remains valid with an interface-specific bind",
+	} {
+		if !strings.Contains(doc, anchor) {
+			t.Errorf("%s does not contain %q — the non-wildcard convergence warning lost its broadcast-only scope", deploymentDocPath, anchor)
+		}
+	}
+	if strings.Contains(doc, "replicas will not converge with it") {
+		t.Errorf("%s still rejects every non-wildcard bind, contradicting its unicast alternative", deploymentDocPath)
+	}
+}
+
+// TestDeploymentReplacementIdentity keeps the stable-id recommendation while
+// stating the loader/store contract: old versions are unchanged and only new
+// local writes carry the replacement's configured identity.
+func TestDeploymentReplacementIdentity(t *testing.T) {
+	t.Parallel()
+
+	raw, err := os.ReadFile(deploymentDocPath)
+	if err != nil {
+		t.Fatalf("read %s: %v", deploymentDocPath, err)
+	}
+	doc := strings.Join(strings.Fields(string(raw)), " ")
+	for _, anchor := range []string{
+		"same `--node-id`",
+		"preserve write attribution and avoid a node-id collision",
+		"Loading does not rewrite stored versions",
+		"loaded versions remain unchanged",
+		"only subsequent local writes use the replacement's configured ID",
+	} {
+		if !strings.Contains(doc, anchor) {
+			t.Errorf("%s does not contain %q — the node-replacement identity rationale drifted", deploymentDocPath, anchor)
+		}
+	}
+	if strings.Contains(doc, "a copy under a new id would present old writes as new ones") {
+		t.Errorf("%s still claims loading rewrites old write identity", deploymentDocPath)
+	}
+}

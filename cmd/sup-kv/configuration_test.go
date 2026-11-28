@@ -28,6 +28,7 @@ package main_test
 
 import (
 	"bytes"
+	"fmt"
 	"os"
 	"os/exec"
 	"regexp"
@@ -257,6 +258,114 @@ func docRowCell(t *testing.T, row string, n int) string {
 	return strings.TrimSpace(fields[n])
 }
 
+// noDefaultCellForms are the only documented forms allowed when --help prints
+// no default. Required knobs and deliberate no-value knobs are distinct: a
+// new no-default flag must declare its form here rather than inheriting a
+// permissive "contains no digits" check.
+var noDefaultCellForms = map[string][]string{
+	"bind-addr":      {"required — no default"},
+	"broadcast-addr": {"required — no default"},
+	"dump-path":      {"required — no default"},
+	"node-id":        {"required — no default"},
+	"metrics-addr":   {"none"},
+	"version":        {"none"},
+}
+
+// noEnvTwinCellForms are the only documented forms allowed when --help prints
+// no environment twin.
+var noEnvTwinCellForms = map[string][]string{
+	"version": {"none"},
+}
+
+// normalizedConfigCell collapses layout whitespace only. Values, punctuation,
+// prefixes and suffixes remain significant, so a superstring never matches.
+func normalizedConfigCell(cell string) string {
+	return strings.Join(strings.Fields(cell), " ")
+}
+
+func configCellEquals(cell string, allowed ...string) bool {
+	normalized := normalizedConfigCell(cell)
+	for _, form := range allowed {
+		if normalized == normalizedConfigCell(form) {
+			return true
+		}
+	}
+	return false
+}
+
+// configurationRowProblem compares both machine cells by normalized exact
+// equality and returns a named failure, or "" when the row matches --help.
+func configurationRowProblem(f helpFlag, envCell, defCell string) string {
+	if f.envTwin != "" {
+		if !configCellEquals(envCell, f.envTwin) {
+			return fmt.Sprintf("env-twin cell %q does not exactly match the help-printed twin %s", envCell, f.envTwin)
+		}
+		return configurationDefaultProblem(f, defCell)
+	}
+	allowed, ok := noEnvTwinCellForms[f.name]
+	if !ok {
+		return fmt.Sprintf("--help prints no env twin for --%s, but no allowed no-twin cell form is declared", f.name)
+	}
+	if !configCellEquals(envCell, allowed...) {
+		return fmt.Sprintf("env-twin cell %q does not exactly match an allowed no-twin form %q", envCell, allowed)
+	}
+	return configurationDefaultProblem(f, defCell)
+}
+
+func configurationDefaultProblem(f helpFlag, defCell string) string {
+	if f.defval != "" {
+		if !configCellEquals(defCell, f.defval) {
+			return fmt.Sprintf("default cell %q does not exactly match the help-printed default %q", defCell, f.defval)
+		}
+		return ""
+	}
+	allowed, ok := noDefaultCellForms[f.name]
+	if !ok {
+		return fmt.Sprintf("--help prints no default for --%s, but no allowed no-default cell form is declared", f.name)
+	}
+	if !configCellEquals(defCell, allowed...) {
+		return fmt.Sprintf("default cell %q does not exactly match an allowed no-default form %q", defCell, allowed)
+	}
+	return ""
+}
+
+// TestConfigurationCellExactness is the negative-control proof for the row
+// comparator: wrong values, prefixes and superstrings must fail, while the
+// explicit required/no-default forms remain valid.
+func TestConfigurationCellExactness(t *testing.T) {
+	t.Parallel()
+
+	for _, tt := range []struct {
+		name        string
+		flag        helpFlag
+		envCell     string
+		defCell     string
+		wantProblem bool
+	}{
+		{name: "exact default and twin", flag: helpFlag{name: "ack-timeout", defval: "200ms", envTwin: "SUPKV_ACK_TIMEOUT"}, envCell: "SUPKV_ACK_TIMEOUT", defCell: "200ms"},
+		{name: "whitespace normalization only", flag: helpFlag{name: "ack-timeout", defval: "200ms", envTwin: "SUPKV_ACK_TIMEOUT"}, envCell: "  SUPKV_ACK_TIMEOUT  ", defCell: " 200ms "},
+		{name: "wrong default", flag: helpFlag{name: "ack-timeout", defval: "200ms", envTwin: "SUPKV_ACK_TIMEOUT"}, envCell: "SUPKV_ACK_TIMEOUT", defCell: "1200ms", wantProblem: true},
+		{name: "default superstring", flag: helpFlag{name: "ack-timeout", defval: "200ms", envTwin: "SUPKV_ACK_TIMEOUT"}, envCell: "SUPKV_ACK_TIMEOUT", defCell: "200ms extra", wantProblem: true},
+		{name: "default prefix", flag: helpFlag{name: "ack-timeout", defval: "200ms", envTwin: "SUPKV_ACK_TIMEOUT"}, envCell: "SUPKV_ACK_TIMEOUT", defCell: "x200ms", wantProblem: true},
+		{name: "env superstring", flag: helpFlag{name: "ack-timeout", defval: "200ms", envTwin: "SUPKV_ACK_TIMEOUT"}, envCell: "SUPKV_ACK_TIMEOUT_EXTRA", defCell: "200ms", wantProblem: true},
+		{name: "env prefix", flag: helpFlag{name: "ack-timeout", defval: "200ms", envTwin: "SUPKV_ACK_TIMEOUT"}, envCell: "XSUPKV_ACK_TIMEOUT", defCell: "200ms", wantProblem: true},
+		{name: "required form", flag: helpFlag{name: "bind-addr", envTwin: "SUPKV_BIND_ADDR"}, envCell: "SUPKV_BIND_ADDR", defCell: "required — no default"},
+		{name: "required form superstring", flag: helpFlag{name: "bind-addr", envTwin: "SUPKV_BIND_ADDR"}, envCell: "SUPKV_BIND_ADDR", defCell: "required — no default extra", wantProblem: true},
+		{name: "required cannot use none", flag: helpFlag{name: "node-id", envTwin: "SUPKV_NODE_ID"}, envCell: "SUPKV_NODE_ID", defCell: "none", wantProblem: true},
+		{name: "metrics no-listener form", flag: helpFlag{name: "metrics-addr", envTwin: "SUPKV_METRICS_ADDR"}, envCell: "SUPKV_METRICS_ADDR", defCell: "none"},
+		{name: "version no-twin form", flag: helpFlag{name: "version"}, envCell: "none", defCell: "none"},
+		{name: "version invented twin", flag: helpFlag{name: "version"}, envCell: "SUPKV_VERSION", defCell: "none", wantProblem: true},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			problem := configurationRowProblem(tt.flag, tt.envCell, tt.defCell)
+			if (problem != "") != tt.wantProblem {
+				t.Fatalf("configurationRowProblem(%+v, %q, %q) = %q, wantProblem %t", tt.flag, tt.envCell, tt.defCell, problem, tt.wantProblem)
+			}
+		})
+	}
+}
+
 // docSection returns the body of the doc's `## <heading>` section: the lines
 // after the heading line up to, not including, the next `## ` heading. ok is
 // false when no heading matches.
@@ -328,9 +437,9 @@ func TestConfigurationDoc(t *testing.T) {
 	}
 
 	// Forward direction: every registered flag has a row whose env-twin and
-	// default cells carry exactly what the help prints. A default the help
-	// does not print may not be invented (a hand-typed default cell may not
-	// carry a digit).
+	// default cells exactly match what the help prints after whitespace
+	// normalization. Required and deliberate no-value rows use only their
+	// explicitly allowed forms; a hand-typed value or superstring fails.
 	for _, f := range flags {
 		row, ok := rowByName[f.name]
 		if !ok {
@@ -343,24 +452,8 @@ func TestConfigurationDoc(t *testing.T) {
 		}
 		envCell := docRowCell(t, row, 2)
 		defCell := docRowCell(t, row, 3)
-		if f.envTwin != "" {
-			if !strings.Contains(envCell, f.envTwin) {
-				t.Fatalf("the --%s row's env-twin cell %q does not name the help-printed twin %s", f.name, envCell, f.envTwin)
-			}
-		} else if strings.Contains(envCell, "SUPKV") {
-			t.Fatalf("the --%s row's env-twin cell %q names a twin although --help prints none", f.name, envCell)
-		}
-		if f.defval != "" {
-			if !strings.Contains(defCell, f.defval) {
-				t.Fatalf(
-					"the --%s row's default cell %q does not contain the help-printed default %q — defaults are byte-copied from the --help capture, never hand-typed",
-					f.name,
-					defCell,
-					f.defval,
-				)
-			}
-		} else if strings.ContainsAny(defCell, "0123456789") {
-			t.Fatalf("the --%s row's default cell %q carries a value although --help prints no default for it — a hand-typed default is prohibited", f.name, defCell)
+		if problem := configurationRowProblem(f, envCell, defCell); problem != "" {
+			t.Fatalf("the --%s row %s — configuration cells must match --help exactly after whitespace normalization", f.name, problem)
 		}
 	}
 
