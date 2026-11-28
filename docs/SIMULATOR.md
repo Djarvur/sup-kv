@@ -93,8 +93,13 @@ else is needed:
    `Cluster.Delete`, `Cluster.SetClockOffset` (the wall-clock seam for jump
    and far-ahead scenarios), `Cluster.ReplaceNode` /
    `Cluster.ReplaceNodeWithState` (the restart seam), `Cluster.AddNode`.
-   None of these consume rng draws or schedule events, so the event stream
-   stays a pure function of the seed.
+   These methods add no independent RNG source, but they are not all
+   event-free: `Write` and `Delete` route outbound datagrams and timers through
+   the seeded network policy, while `ReplaceNode`, `ReplaceNodeWithState` and
+   `AddNode` schedule a startup drive at the current virtual time and route its
+   emissions through that same policy. Only `SetClockOffset` is pure state:
+   it consumes no RNG draws and schedules no events. The event stream therefore
+   stays a pure function of the seed for a fixed scenario.
 3. **Assert the bound.** Every scenario asserts its documented acceptance
    expression — the convergence bounds and behaviors the operator reference
    states — against the final stores (`Cluster.Store(i)`) and the core's
