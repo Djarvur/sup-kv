@@ -173,12 +173,14 @@ other: the peers stay at zero and the cross-node read fails.
 **darwin is development-only** ([ADR 0010](docs/adr/0010-darwin-development-only.md)):
 building and unit tests remain supported on macOS, replication is untested on
 darwin, and the release archives ship Linux only — this section documents the
-platform's status, it does not make macOS a deployment target. CI keeps the macos
-cells as cross-compile legs (build and vet, no tests) and does not prove the pair
-there either — the macos-15 runner cannot deliver broadcast datagrams
-(`sendto: no route to host`, recorded when this topology was probed). CI executes
-this exact block verbatim on Linux (`cmd/sup-kv/readme_test.go`), where the derive
-line falls back to loopback broadcast, so the block itself stays verified.
+platform's status, it does not make macOS a deployment target. CI runs a native
+full gate on `macos-15` (`go vet ./...` plus `go test -race ./...`), but the
+broadcast demo remains unproven there — the runner cannot deliver broadcast
+datagrams (`sendto: no route to host`, recorded when this topology was probed).
+The separate `darwin-amd64-cross` cell runs on Linux and only cross-builds and
+vets (`go build ./... && go vet ./...`); it runs no tests. CI executes this exact
+block verbatim on Linux (`cmd/sup-kv/readme_test.go`), where the derive line falls
+back to loopback broadcast, so the block itself stays verified.
 
 ## Documentation
 

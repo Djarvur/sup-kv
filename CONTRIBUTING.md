@@ -19,11 +19,11 @@ make test    # go test -race -cover ./...
 verify: `run` silently ignores unknown top-level config keys) and then runs
 the strict gate. `make test` runs every test under the race detector with
 coverage. CI runs the same tools directly — `go tool golangci-lint config
-verify`, the golangci-lint action, `go test -race ./...` — on every push and
-PR; it does not call make for these gates. Proto gates (`buf lint`, `buf
-format --diff --exit-code`, `buf breaking` against origin/master) run in CI
-on every push too, so a proto change without regeneration is caught before
-review.
+verify`, the golangci-lint action, `go test -race ./...` — on pull requests
+and pushes to `master`; it does not call make for these gates. Proto gates
+(`buf lint`, `buf format --diff --exit-code`, `buf breaking` against
+origin/master) run in the same CI workflow on pull requests and pushes to
+`master`, so a proto change without regeneration is caught before review.
 
 `make red-run` (the expected-red gate and mutation probes) and `make
 race-soak` (the flake soak) are maintainer/scheduled-job surfaces — see
@@ -35,7 +35,7 @@ Development is PR-only: direct pushes to `master` are forbidden, and every
 change lands through a PR from a feature branch cut from an up-to-date
 `master`. Branch protection is a server-side ruleset; its verify command
 and payload are recorded in [docs/setup/branch-protection.md](docs/setup/branch-protection.md).
-CI runs on every push and every PR.
+CI runs on pull requests and pushes to `master`.
 
 ## Proto changes
 
