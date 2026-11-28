@@ -288,9 +288,12 @@ The metrics/debug endpoint is **off unless `--metrics-addr` is set** (or its
   beyond loopback as plaintext** — the unit example keeps
   `--metrics-addr 127.0.0.1:7902` for a local scraper.
 
-For scraping from **another host**, turn on the mutual-TLS triple — the
-three env-only knobs (no flags), all-or-nothing, any partial set is a
-startup error:
+For scraping from **another host**, first set `--metrics-addr` (or
+`SUPKV_METRICS_ADDR`) to an explicitly reachable interface/address and restrict
+who can reach it with the host or network firewall. mTLS secures the listener
+and authenticates scraping clients; it does not expose a listener that is still
+bound to loopback. Then turn on the mutual-TLS triple — the three env-only
+knobs (no flags), all-or-nothing, any partial set is a startup error:
 
 | Knob | File format |
 |---|---|
@@ -426,9 +429,10 @@ ExecStart=/usr/local/bin/sup-kv --node-id 1 --bind-addr 0.0.0.0:7900 --broadcast
 - `--grpc-addr 0.0.0.0:7901` — the API on the LAN (the flag's own default
   is loopback-only); the segment is the trust boundary
   ([docs/OPERATIONS.md](OPERATIONS.md) `## Trust model`);
-- `--metrics-addr 127.0.0.1:7902` — plaintext metrics kept on loopback;
-  another-host scraping turns on the `SUPKV_METRICS_*` triple (Metrics
-  setup above).
+- `--metrics-addr 127.0.0.1:7902` — plaintext metrics kept on the safe loopback
+  default for a local scraper; another-host scraping requires an explicitly
+  reachable `--metrics-addr`, network restrictions and the `SUPKV_METRICS_*`
+  mTLS triple (Metrics setup above).
 
 **Exit codes and the restart policy** — the unit encodes
 [docs/OPERATIONS.md](OPERATIONS.md) `## Lifecycle and exit codes`:

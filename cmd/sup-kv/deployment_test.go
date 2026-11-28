@@ -400,3 +400,56 @@ func TestDeploymentUnitConsistency(t *testing.T) {
 		}
 	}
 }
+
+// TestDeploymentMetricsSafety keeps the remote-scrape instructions explicit:
+// mTLS authenticates and encrypts, while reachability still depends on the bind
+// address and network policy. Loopback remains the shipped safe default.
+func TestDeploymentMetricsSafety(t *testing.T) {
+	t.Parallel()
+
+	deploy, err := os.ReadFile(deploymentDocPath)
+	if err != nil {
+		t.Fatalf("read %s: %v", deploymentDocPath, err)
+	}
+	unit, err := os.ReadFile(unitPath)
+	if err != nil {
+		t.Fatalf("read %s: %v", unitPath, err)
+	}
+	for _, check := range []struct {
+		path      string
+		content   string
+		anchors   []string
+		forbidden string
+	}{
+		{
+			path:    deploymentDocPath,
+			content: string(deploy),
+			anchors: []string{
+				"explicitly reachable interface/address",
+				"restrict who can reach it with the host or network firewall",
+				"mTLS secures the listener and authenticates scraping clients; it does not expose a listener that is still bound to loopback",
+			},
+			forbidden: "another-host scraping turns on the `SUPKV_METRICS_*` triple",
+		},
+		{
+			path:    unitPath,
+			content: string(unit),
+			anchors: []string{
+				"mTLS secures the listener and authenticates scraping clients; it does not expose a loopback listener",
+				"Remote scraping needs an explicitly reachable --metrics-addr plus network restrictions",
+				"safe loopback default",
+			},
+			forbidden: "the triple is how a scraper reaches it from another host",
+		},
+	} {
+		normalized := strings.Join(strings.Fields(strings.ReplaceAll(check.content, "# ", "")), " ")
+		for _, anchor := range check.anchors {
+			if !strings.Contains(normalized, anchor) {
+				t.Errorf("%s does not contain %q — the remote metrics safety contract drifted", check.path, anchor)
+			}
+		}
+		if strings.Contains(normalized, check.forbidden) {
+			t.Errorf("%s still contains %q — mTLS alone cannot make a loopback listener remotely reachable", check.path, check.forbidden)
+		}
+	}
+}
