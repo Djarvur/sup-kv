@@ -16,20 +16,23 @@ package main_test
 // closures below mirror internal/metrics' own package-internal zeroSources()
 // test helper and return the zero stats.
 //
-// The log checks are source-greps over cmd/sup-kv/main.go: the sloglint
+// The log checks parse cmd/sup-kv/main.go with Go's AST: the sloglint
 // static-msg discipline keeps every slog message a literal first argument, so
-// a level-prefixed source grep ("slog.Warn(\"<literal>") is the exact
-// call-site check, at the exact level; the redirected log-package records and
-// the usage path carry their own grep forms. This is also why the failure
-// table needs no separate adapter-renderer lookup: every literal a row can
-// cite resolves through the same source (TestOperationsLogCatalog enforces
-// the same set for the catalog).
+// the AST enumerates the complete (level, literal) set without a source grep.
+// The redirected log-package records and the usage path carry their own AST
+// call shapes. This is also why the failure table needs no separate
+// adapter-renderer lookup: every literal a row can cite resolves through the
+// same source (TestOperationsLogCatalog enforces the same set for the catalog).
 
 import (
 	"fmt"
+	"go/ast"
+	"go/parser"
+	"go/token"
 	"os"
 	"regexp"
 	"slices"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -68,18 +71,6 @@ var (
 	// labelAssignmentPattern extracts one `class=xxx`-form label citation.
 	labelAssignmentPattern = regexp.MustCompile(`(class|type|outcome)=([a-z0-9_]+)`)
 )
-
-// catalogLevelPrefixes maps a documented level to the call-site prefixes that
-// prove a literal is emitted at that level: slog.Info/slog.Warn/slog.Error/
-// slog.Debug take the message as their first argument (the static-msg
-// discipline), and the log package's default logger is redirected through the
-// one slog handler at INFO, so log.Print/log.Printf render as INFO records.
-var catalogLevelPrefixes = map[string][]string{
-	"INFO":  {"slog.Info(\"", "log.Print(\"", "log.Printf(\""},
-	"WARN":  {"slog.Warn(\""},
-	"ERROR": {"slog.Error(\""},
-	"DEBUG": {"slog.Debug(\""},
-}
 
 // familyVocabulary is one exported family's observable surface: the
 // exposition type and, per label name, the fixed value catalog.
@@ -323,30 +314,123 @@ func parseCatalogRows(t *testing.T, section string) []catalogRow {
 	return rows
 }
 
-// levelCallPresent proves the literal is a call site's message at the
-// documented level: the static-msg discipline makes the first argument the
-// message literal, so the level-prefixed source form is the exact check.
-func levelCallPresent(src, literal, level string) bool {
-	for _, prefix := range catalogLevelPrefixes[level] {
-		if strings.Contains(src, prefix+literal) {
-			return true
+// staticLogCall identifies the logging call shapes in main.go and returns the
+// documented level plus the message argument index. log.Print/log.Printf are
+// redirected to the slog handler at INFO; fmt.Fprintf(os.Stderr, ...) is the
+// plain usage path.
+func staticLogCall(call *ast.CallExpr) (string, int, bool) {
+	sel, ok := call.Fun.(*ast.SelectorExpr)
+	if !ok {
+		return "", 0, false
+	}
+	pkg, ok := sel.X.(*ast.Ident)
+	if !ok {
+		return "", 0, false
+	}
+	if pkg.Name == "fmt" && sel.Sel.Name == "Fprintf" && len(call.Args) >= 2 && isStderr(call.Args[0]) {
+		return "stderr", 1, true
+	}
+	var level string
+	switch pkg.Name {
+	case "slog":
+		switch sel.Sel.Name {
+		case "Info":
+			level = "INFO"
+		case "Warn":
+			level = "WARN"
+		case "Error":
+			level = "ERROR"
+		case "Debug":
+			level = "DEBUG"
+		}
+	case "log":
+		if sel.Sel.Name == "Print" || sel.Sel.Name == "Printf" {
+			level = "INFO"
 		}
 	}
-	return false
+	return level, 0, level != ""
 }
 
-// TestOperationsLogCatalog is the catalog's literal check: every
-// `## Log-message catalog` row's message literal must be a main.go call site
-// at the row's documented level (INFO/WARN/ERROR/DEBUG; the usage path's
-// plain text carries the `os.Stderr, "` form), so the catalog cannot promise
-// a record the binary does not emit, at a level it does not use.
+func isStderr(expr ast.Expr) bool {
+	sel, ok := expr.(*ast.SelectorExpr)
+	if !ok || sel.Sel.Name != "Stderr" {
+		return false
+	}
+	pkg, ok := sel.X.(*ast.Ident)
+	return ok && pkg.Name == "os"
+}
+
+// staticLogLiterals parses main.go and returns the exact set of static
+// (level, literal) records. Literals use Go-escaped content so a format
+// string's final newline is visible in the Markdown catalog as `\n`.
+func staticLogLiterals(t *testing.T, source []byte) map[catalogRow]struct{} {
+	t.Helper()
+	file, err := parser.ParseFile(token.NewFileSet(), operationsMainPath, source, 0)
+	if err != nil {
+		t.Fatalf("parse %s: %v", operationsMainPath, err)
+	}
+	literals := make(map[catalogRow]struct{})
+	ast.Inspect(file, func(node ast.Node) bool {
+		call, ok := node.(*ast.CallExpr)
+		if !ok {
+			return true
+		}
+		level, index, ok := staticLogCall(call)
+		if !ok {
+			return true
+		}
+		if len(call.Args) <= index {
+			t.Errorf("%s: %s call has no message argument", operationsMainPath, level)
+			return true
+		}
+		literal, ok := call.Args[index].(*ast.BasicLit)
+		if !ok || literal.Kind != token.STRING {
+			t.Errorf("%s: %s call must use a static string literal so the catalog stays exhaustive", operationsMainPath, level)
+			return true
+		}
+		value, err := strconv.Unquote(literal.Value)
+		if err != nil {
+			t.Errorf("%s: unquote %s literal: %v", operationsMainPath, level, err)
+			return true
+		}
+		quoted := strconv.Quote(value)
+		literals[catalogRow{level: level, literal: quoted[1 : len(quoted)-1]}] = struct{}{}
+		return true
+	})
+	return literals
+}
+
+// logCatalogProblems compares the source and documented sets in both
+// directions and rejects duplicate catalog rows.
+func logCatalogProblems(source map[catalogRow]struct{}, documented []catalogRow) []string {
+	docSet := make(map[catalogRow]struct{}, len(documented))
+	var problems []string
+	for _, row := range documented {
+		if _, duplicate := docSet[row]; duplicate {
+			problems = append(problems, fmt.Sprintf("catalog repeats %s `%s`", row.level, row.literal))
+			continue
+		}
+		docSet[row] = struct{}{}
+		if _, emitted := source[row]; !emitted {
+			problems = append(problems, fmt.Sprintf("catalog literal `%s` is documented at %s but main.go has no such static call", row.literal, row.level))
+		}
+	}
+	for row := range source {
+		if _, documented := docSet[row]; !documented {
+			problems = append(problems, fmt.Sprintf("main.go emits `%s` at %s but the catalog has no row", row.literal, row.level))
+		}
+	}
+	return problems
+}
+
+// TestOperationsLogCatalog requires exact set equality between main.go's
+// static log literals and the catalog, with floors on both sides.
 func TestOperationsLogCatalog(t *testing.T) {
 	t.Parallel()
 	mainSrc, err := os.ReadFile(operationsMainPath)
 	if err != nil {
 		t.Fatalf("read %s: %v", operationsMainPath, err)
 	}
-	src := string(mainSrc)
 	section, hasSection := docSections(readOperationsDoc(t))[logCatalogHeading]
 	if !hasSection {
 		t.Fatalf("%s carries no %q section — the log-message catalog the level check needs (DOCS-07)", operationsDocPath, logCatalogHeading)
@@ -355,24 +439,48 @@ func TestOperationsLogCatalog(t *testing.T) {
 	if len(rows) < minCatalogLiterals {
 		t.Fatalf("the %s section carries %d literal rows, below the %d-literal floor — the check would pass vacuously", logCatalogHeading, len(rows), minCatalogLiterals)
 	}
-	var complaints []string
+	source := staticLogLiterals(t, mainSrc)
+	if len(source) < minCatalogLiterals {
+		t.Fatalf("main.go yields %d static log literals, below the %d-literal floor — the AST parse would pass vacuously", len(source), minCatalogLiterals)
+	}
+	if problems := logCatalogProblems(source, rows); len(problems) > 0 {
+		t.Fatalf("%s: the log-message catalog and main.go disagree in %d place(s):\n  %s",
+			operationsDocPath, len(problems), strings.Join(problems, "\n  "))
+	}
+}
+
+// TestOperationsLogCatalogDeletedRowMutation is the requested negative
+// control: deleting a real catalog row must produce a source-side complaint.
+func TestOperationsLogCatalogDeletedRowMutation(t *testing.T) {
+	t.Parallel()
+	mainSrc, err := os.ReadFile(operationsMainPath)
+	if err != nil {
+		t.Fatalf("read %s: %v", operationsMainPath, err)
+	}
+	section, hasSection := docSections(readOperationsDoc(t))[logCatalogHeading]
+	if !hasSection {
+		t.Fatalf("%s carries no %q section", operationsDocPath, logCatalogHeading)
+	}
+	rows := parseCatalogRows(t, section)
+	const deleted = "Orphan temp sweep removed files"
+	mutated := make([]catalogRow, 0, len(rows)-1)
 	for _, row := range rows {
-		switch row.level {
-		case "INFO", "WARN", "ERROR", "DEBUG":
-			if !levelCallPresent(src, row.literal, row.level) {
-				complaints = append(complaints, fmt.Sprintf("catalog literal %q is documented at %s, but main.go carries no %s call site for it", row.literal, row.level, row.level))
-			}
-		case "stderr":
-			if !strings.Contains(src, `os.Stderr, "`+row.literal) {
-				complaints = append(complaints, fmt.Sprintf("catalog literal %q is documented as the usage path's plain text, but the usage Fprintf does not carry it", row.literal))
-			}
-		default:
-			t.Fatalf("the catalog row for %q carries unknown level %q — the level matrix is INFO/WARN/ERROR/DEBUG plus the stderr usage path", row.literal, row.level)
+		if row.literal != deleted {
+			mutated = append(mutated, row)
 		}
 	}
-	if len(complaints) > 0 {
-		t.Fatalf("%s: the log-message catalog disagrees with main.go in %d place(s):\n  %s",
-			operationsDocPath, len(complaints), strings.Join(complaints, "\n  "))
+	if len(mutated) != len(rows)-1 {
+		t.Fatalf("mutation setup did not remove exactly the %q catalog row", deleted)
+	}
+	problems := logCatalogProblems(staticLogLiterals(t, mainSrc), mutated)
+	found := false
+	for _, problem := range problems {
+		if strings.Contains(problem, deleted) && strings.Contains(problem, "catalog has no row") {
+			found = true
+		}
+	}
+	if !found {
+		t.Fatalf("deleting the %q row produced no source-side complaint: %v", deleted, problems)
 	}
 }
 

@@ -653,7 +653,8 @@ startup and load records; this catalog is the complete literal surface, and
 the renderers it shares with the lifecycle entries are pinned by
 `TestCatalogLevels`. The redirected log-package records render through the
 same slog handler at INFO; the usage path is plain stderr text, not a slog
-record.
+record. Literals are compared exactly; control characters use Go escapes
+(`\n` for the usage line's final newline).
 
 | Level | Message | Where it appears |
 |---|---|---|
@@ -684,4 +685,4 @@ record.
 | INFO | `sup-kv: second shutdown signal — forcing stop` | the hurry-up signal during the drain |
 | INFO | `sup-kv: graceful stop exceeded %v — forcing stop` | the grace deadline forced the stop |
 | INFO | `sup-kv: engine Run returned %v` | the redirected log-package record for a non-cancellation engine exit |
-| stderr | `sup-kv: %s` | the usage path — the configuration error followed by the full usage, exit code 2 |
+| stderr | `sup-kv: %s\n` | the usage path — the configuration error followed by the full usage, exit code 2 |
