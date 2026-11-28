@@ -61,6 +61,8 @@ var operationsAnchors = []struct {
 }{
 	{"## Trust model", "the trust-model section heading — the mandated FIRST section of the file"},
 	{"no authentication", "the v1 wire ships no authentication (never overstated)"},
+	{"no replication peer or gRPC client", "the no-authentication absence is scoped to the replication and gRPC data paths"},
+	{"requires and verifies a client certificate", "the optional metrics mTLS mode authenticates scraping clients separately"},
 	{"no encryption", "the v1 wire ships no encryption"},
 	{"CRC32", "integrity-only checksum — guards corruption, never tampering"},
 	{"HMAC", "authenticated datagrams are documented future work, not a v1 feature"},

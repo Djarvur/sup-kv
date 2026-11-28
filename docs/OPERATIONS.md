@@ -28,13 +28,16 @@ segment is trusted by design, and the schema is public in this repository
 anyway — `grpcurl` and other reflection clients rely on it (that is how
 [docs/EXAMPLES.md](EXAMPLES.md) works with zero proto files).
 
-The three absences, stated together: **no authentication** — no client or
-peer identity is verified anywhere in the binary; **no authorization** — any
-client that reaches a node's gRPC address can read and write everything;
-**no transport security** — the replication wire and the gRPC listener are
-plaintext, and the optional mTLS certificate triple on the metrics endpoint
-(`SUPKV_METRICS_CERT`, `SUPKV_METRICS_KEY`, `SUPKV_METRICS_CLIENT_CA`) is
-the only TLS surface the binary has.
+On the replication and gRPC data paths, the three absences, stated
+together: **no authentication** — no replication peer or gRPC client
+identity is verified; **no authorization** — any client that reaches a
+node's gRPC address can read and write everything; **no transport security**
+— the replication wire and the gRPC listener are plaintext.
+
+The optional metrics endpoint is a separate surface. Its mTLS certificate
+triple (`SUPKV_METRICS_CERT`, `SUPKV_METRICS_KEY`, `SUPKV_METRICS_CLIENT_CA`)
+requires and verifies a client certificate issued under the configured CA,
+so metrics clients are authenticated when that mode is enabled. It is the only TLS surface the binary has.
 
 ## What you are operating
 

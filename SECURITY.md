@@ -24,14 +24,18 @@ nodes) on **one trusted LAN broadcast segment**. The full operator contract
 links rather than re-derives; the summary below states the same contract
 with the same words, never softer or stronger.
 
-The three absences, stated together exactly as the operator reference states
-them: **no authentication** — no client or peer identity is verified anywhere
-in the binary; **no authorization** — any client that reaches a node's gRPC
-address can read and write everything; **no transport security** — the
-replication wire and the gRPC listener are plaintext, and the optional mTLS
-certificate triple on the metrics endpoint (`SUPKV_METRICS_CERT`,
-`SUPKV_METRICS_KEY`, `SUPKV_METRICS_CLIENT_CA`) is the only TLS surface the
-binary has.
+On the replication and gRPC data paths, the three absences, stated together
+exactly as the operator reference states them: **no authentication** — no
+replication peer or gRPC client identity is verified; **no authorization** —
+any client that reaches a node's gRPC address can read and write everything;
+**no transport security** — the replication wire and the gRPC listener are
+plaintext.
+
+The optional metrics endpoint is separate: its mTLS certificate triple
+(`SUPKV_METRICS_CERT`, `SUPKV_METRICS_KEY`, `SUPKV_METRICS_CLIENT_CA`)
+requires and verifies a client certificate issued under the configured CA,
+so metrics clients are authenticated when that mode is enabled. It is the
+only TLS surface the binary has.
 
 Consequences every deployer should weigh:
 
@@ -45,7 +49,8 @@ Consequences every deployer should weigh:
   design, and the schema is public in this repository.
 - **The metrics/debug endpoint is off by default** and is the only surface
   that can be TLS-protected (opt-in, via the `SUPKV_METRICS_*` environment
-  variables); when enabled it also exposes expvar and pprof under `/debug`.
+  variables); mTLS requires and verifies a client certificate, and when
+  enabled the endpoint also exposes expvar and pprof under `/debug`.
 - The default gRPC bind is loopback; binding a wider address is safe only on
   a segment where every reachable client is trusted.
 
