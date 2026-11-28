@@ -107,8 +107,11 @@ the two bounds that make that true:
   discards versions its peers still consider valid. Startup requires
   `drift_warn < max_clock_lead` at the record layout's millisecond
   resolution — `max_clock_lead` must be at least `drift_warn` plus one
-  millisecond — so the drift warning below is reachable: a leading version
-  is discarded by this bound before the warning could fire.
+  millisecond. A received lead greater than `drift_warn` but no greater than
+  `max_clock_lead` is accepted, absorbed into the local HLC, counted and
+  warned about. A lead greater than `max_clock_lead` is rejected as
+  `bad_version` before store or clock mutation, so it is neither absorbed nor
+  counted as drift and emits no `Clock drift` WARN.
 
 ## Configuration validation
 
@@ -269,11 +272,19 @@ leading versions.
 sup-kv-side repair exists, and none is needed: correctness never depends on
 wall-clock synchronization. Clock skew only affects which simultaneous
 write wins, and it does so deterministically and identically on all
-replicas. A node whose clock runs far ahead will see its writes dominate
-(win every concurrent conflict) until the peers' clocks catch up; once the
-clock is corrected, new writes resume normal ordering. This behavior is
-proven by `TestScenario_farAhead` in `internal/app/repl/sim_scenario_test.go`
-(simulated far-ahead nodes converge deterministically).
+replicas. Inside the accepted window (`drift_warn < lead ≤
+max_clock_lead`), a node whose clock runs ahead sees its writes dominate
+concurrent conflicts until the peers' clocks catch up; once the clock is
+corrected, new writes resume normal ordering. Beyond `max_clock_lead`, peers
+reject those writes as `bad_version` before store or clock mutation instead,
+so the far-ahead node does not dominate them.
+
+`TestScenario_farAhead` in `internal/app/repl/sim_scenario_test.go` proves
+absorption, deterministic convergence and far-ahead conflict wins for a
+24-hour offset only because the scenario explicitly widens `MaxClockLead`
+to 25 hours. That is a test override, not the production profile: the
+production default is 2 minutes, which rejects a 24-hour lead before the
+store or clock can absorb it.
 
 Do not restart the cluster to "fix" drift: it changes nothing. Record
 versions are hybrid logical clocks, not raw wall-clock readings, so the same
@@ -465,9 +476,9 @@ family the exporter does not render.
 | S-FAIL-09 | An empty node joins — fresh disk, no dump to load | It loads nothing (outcome prompt), stays gated (reads and writes answer `Unavailable`) until a complete listing arrives or `startup_gate_empty` elapses, then pulls the full state through rate-limited DataRequest and DataReplication answers | Automatic — no operator action | The documented paced-recovery bound holds at the documented scale (the registry row's evidence names the stand contract and the nightly job) | `supkv_dump_load_total{outcome=prompt}` | INFO `Dump load`, INFO `Startup gate opened` |
 | S-FAIL-10 | Both nodes down at once — host crash or `SIGKILL` | Each restarts from its own dump; every client-confirmed write was already contained in a completed dump before the client saw success | Automatic; the window each node missed while down heals by replication | Confirmed writes are never lost; only unconfirmed last-window writes may be absent locally until replication heals them | `supkv_dump_load_total{outcome=main}` | INFO `Dump load` |
 | S-FAIL-11 | A dump generation is corrupt — truncated, torn or undecodable | The load classifies and skips bad records by class, falls back to `.prev`, and starts empty when no generation decodes; the rejected generation is preserved as `.corrupt-<UTC>` and never rotated | Automatic — the node starts and heals from peers; the evidence stays on disk for the operator (docs/FORMATS.md documents the census the load reports) | The chain is main, then `.prev`, then an empty start — the node always starts | `supkv_dump_load_total{outcome=backup}`, `supkv_dump_load_total{outcome=unusable}`, `supkv_dump_records_discarded_total` | WARN `Dump generation fallback`, ERROR `No usable dump generation` |
-| S-FAIL-12 | The wall clock jumps on a running node — an NTP step or a VM pause | Record versions stay monotonic: the clock jumps forward with the wall and bumps its logical counter when it does not; a received version that now leads local time raises the drift signal | None needed — correctness never depends on wall-clock synchronization | No bound applies; the version order is unchanged by the jump | none — log only; `supkv_clock_drift_warnings_total` carries the received-lead symptom (see the clock-drift runbook) | WARN `Clock drift` |
+| S-FAIL-12 | The wall clock jumps on a running node — an NTP step or a VM pause | Local record versions stay monotonic: the clock jumps forward with the wall and bumps its logical counter when it does not; peers accept, absorb and warn on a resulting received lead only while it is no greater than `max_clock_lead` | Fix the clock source on the jumping host; correctness never depends on wall-clock synchronization | A received lead beyond `max_clock_lead` is rejected as `bad_version` before store or clock mutation — no absorption, drift count or `Clock drift` WARN | none — log only; `supkv_clock_drift_warnings_total` carries an accepted received-lead symptom, while `supkv_datagrams_discarded_total{class=bad_version}` carries rejection (see the clock-drift runbook) | WARN `Clock drift` only in the accepted window |
 | S-FAIL-13 | The wall clock stepped back between restarts | The clock is seeded from the loaded dump's highest logical time and counter, so the restarted node's versions still dominate its own pre-restart ones | None needed | No bound applies — the seed dominates any earlier version the node issued | none — log only | INFO `Dump load` |
-| S-FAIL-14 | One node's clock runs far ahead — for example a 24 h skew | The peers absorb the far-ahead stamps through the normal clock update rule; the receivers count and warn; the far-ahead node's writes win every concurrent conflict until the peers catch up | Fix the clock source (NTP or PTP) on the offending host — see the clock-drift runbook | Correctness never depends on wall-clock synchronization; the skew decides which simultaneous write wins, deterministically and identically on all replicas | `supkv_clock_drift_warnings_total` | WARN `Clock drift` |
+| S-FAIL-14 | One node's clock runs far ahead — for example a 24 h skew | With a lead greater than `drift_warn` but no greater than `max_clock_lead`, peers absorb the stamps, count and warn, and the far-ahead node's writes win concurrent conflicts; with the default 2m bound, a 24 h lead is instead rejected as `bad_version` before store or clock mutation | Fix the clock source (NTP or PTP) on the offending host — see the clock-drift runbook | The accepted window is bounded by `max_clock_lead`; `TestScenario_farAhead` covers absorption and conflict wins only under its explicit 25 h test override | `supkv_clock_drift_warnings_total` in the accepted window; `supkv_datagrams_discarded_total{class=bad_version}` beyond it | WARN `Clock drift` only in the accepted window |
 | S-FAIL-15 | A burst of about 1000 writes/s on distinct keys | Writes confirm at the dump cadence (the debounce window under its `dump_max_wait` cap) and one datagram per write is emitted through the pacers; the unacked set drains as the peers Ack | Automatic — no operator action | At least 990 writes/s achieved at the documented scale (1000 writes/s, 1 KiB values, two healthy nodes, default buffers) and the unacked set empty within 5 s of the send window | `supkv_dumps_total`, `supkv_dumps_duration_seconds`, `supkv_replication_unacked_records`, `supkv_replication_datagrams_paced_total` | — |
 | S-FAIL-16 | Two processes share one `--node-id` | The peers classify the impostor's datagrams `duplicate_node_id` and drop them; the first Hello logs the configuration error; no record data is exchanged with the impostor | Operator — fix the duplicated `--node-id` and restart one of the two processes | Neither node converges with the other until the configuration is fixed | `supkv_datagrams_discarded_total{class=duplicate_node_id}` | WARN `Replication adapter` |
 | S-FAIL-17 | Nodes on the segment run different protocol versions | Datagrams with a foreign `proto_version` are discarded at the adapter's pre-CRC verdict and again on the decoded twin; each node keeps serving, persisting and retransmitting independently | Operator — upgrade the lagging node; convergence resumes automatically once the versions match | Each node serves independently for the whole mismatch window | `supkv_datagrams_discarded_total{class=bad_proto_version}` | WARN `Replication adapter` |
