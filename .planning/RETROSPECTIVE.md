@@ -41,8 +41,51 @@
 - ~328 commits, 19 days, 7 phases; heavy subagent delegation throughout (executor, verifier, reviewer, checker, integration, mapper roles)
 - Two 429 interruptions; one Orca host restart mid-run — resume mechanics (SendMessage + transcript) recovered both without work loss
 
+## Milestone: v1.1 — Spec Compliance and Resilience
+
+**Shipped:** 2026-11-29 (latest patch v1.1.2)
+**Phases:** 9 | **Plans:** 105 | **Tasks:** 255 | **Timeline:** 2026-11-17 → 2026-11-29 (12 days)
+
+### What Was Built
+- Statement-level spec-deviation registry (167 rows, 13 sections) and ADR 0001–0012 recording owner decisions 14.1–14.11
+- Red-first stand and simulator acceptance for recovery, burst, closed-interface and persistence Critical findings
+- Transport, protocol, persistence, API, observability/configuration and performance fixes that turn the red tests green
+- Machine-anchored as-built documentation: configuration, formats, deployment, API, operations, architecture, simulator, ADR index, contribution/security/release guides
+- Linux-only release archives with complete documentation, SBOMs and checksums; v1.1.0, v1.1.1 and v1.1.2 published
+- Scheduled heavy acceptance workflow registered and proven: chaos, race soak, fuzz, nightly stand and R-01 ×20 all green
+
+### What Worked
+- Red-test gating made the four Critical findings reproducible before fixes and kept CI honest through the transition
+- The registry became a machine-checked contract: structure, status grammar, non-empty Links and 736 resolving citations are all enforced
+- Integration audit caught real release and documentation defects that phase-local verification missed; the patch policy closed them without moving existing tags
+- Full-body release comparison and archive-content coverage tied the shipped artifacts to the repository rather than to prose
+- Pre-close artifact acknowledgment separated historical deferrals from live blockers and kept the archive honest
+
+### What Was Inefficient
+- Verification fingerprints again went stale after shared planning/release changes; all nine phases needed a final regeneration pass before archival
+- The first scheduled workflow was not registered until the file was touched on master; the acceptance evidence existed locally but had no hosted owner
+- Two patch releases were needed after release verification found archive and documentation defects; earlier live-artifact comparison would have collapsed them into one
+- The R-01 evidence-summary step still prints an older checked-in summary even when the direct hosted job passes
+
+### Patterns Established
+- Registry structure + citation guards, exact configuration cells, AST-bidirectional log catalogs and archive-content coverage as release gates
+- Complete release-body comparison with trailing-newline normalization; generated changelogs disabled for curated release notes
+- Scheduled acceptance workflow as the standing owner of long-running evidence, with manual dispatch on master for closeout
+- Table-shaped deferred items are marked `done` directly at milestone close because the CLI writer supports bullet/heading shapes only
+
+### Key Lessons
+1. Regenerate verification after any shared planning or release-artifact change, not only after source changes
+2. A workflow file on master must be touched and confirmed in the Actions API before its schedule counts as operational
+3. Compare downloaded release archives with the current tree before declaring documentation shipped
+4. Keep patch releases for post-release corrections; do not silently move an existing version's bytes
+
+### Cost Observations
+- 711 commits, 924 files changed, 12 days; heavy executor/verifier/reviewer/checker/integration delegation
+- Three v1.1 patch tags; the final v1.1.2 artifact set matches the current tree byte-for-byte
+
 ## Cross-Milestone Trends
 
 | Milestone | Phases | Plans | Days | Notes |
 |-----------|--------|-------|------|-------|
 | v1.0 | 7 | 38 | 19 | First release; all phases verified; 2 ratified overrides |
+| v1.1 | 9 | 105 | 12 | Spec compliance and resilience; 3 patch releases; scheduled acceptance green |
