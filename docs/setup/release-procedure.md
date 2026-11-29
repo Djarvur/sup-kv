@@ -203,12 +203,13 @@ gh release view v1.1.1 --json assets --jq '.assets[].name' | LC_ALL=C sort
 #   sup-kv_1.1.1_Linux_x86_64.tar.gz
 #   sup-kv_1.1.1_Linux_x86_64.tar.gz.sbom.json
 
-# Intended body: the complete 1.1.1 CHANGELOG section, including the blank
-# separator line before 1.1.0. No filtering or substring checks.
-awk '
-  /^## \[1\.1\.1\]/ { copy = 1 }
-  /^## \[1\.1\.0\]/ { exit }
-  copy { print }
+# Intended body: the complete 1.1.1 CHANGELOG section. Normalize every
+# trailing newline to exactly one — the template stops before the newline
+# that precedes the next section, while awk would retain the blank separator.
+perl -0ne '
+  if (/^(## \[1\.1\.1\].*?)(?=^## \[1\.1\.0\])/ms) {
+    $s = $1; $s =~ s/\n+\z/\n/; print $s;
+  }
 ' CHANGELOG.md > /tmp/sup-kv-intended-body.md
 
 # Exact API body: gh's --jq printer adds one newline, so remove exactly that
