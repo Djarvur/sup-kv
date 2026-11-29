@@ -1,8 +1,8 @@
-# Release procedure: v1.1.1
+# Release procedure: v1.1.2
 
 The tag → snapshot → verify → tag-push → release-verify path for a sup-kv release.
 This document is the executed audit trail: every command below is re-runnable verbatim,
-and each step records its expected output beside it. The v1.1.1 run reuses the procedure
+and each step records its expected output beside it. The v1.1.2 run reuses the procedure
 proven on v1.1.0; the snapshot-shaped outputs recorded on 2026-11-28 were from the
 pre-release snapshot at commit `fbda859`.
 
@@ -183,7 +183,7 @@ Publishing starts here. Everything above is re-runnable; this step is not. Only 
 steps 1–4 are green on the commit being tagged:
 
 ```bash
-git tag -a v1.1.1 -m "sup-kv v1.1.1" && git push origin v1.1.1
+git tag -a v1.1.2 -m "sup-kv v1.1.2" && git push origin v1.1.2
 # expected: the tag lands; the release workflow fires on the push
 #           (.github/workflows/release.yml runs go tool goreleaser release --clean)
 ```
@@ -195,19 +195,19 @@ surprises left.
 ## 6. Release verification
 
 ```bash
-gh release view v1.1.1 --json assets --jq '.assets[].name' | LC_ALL=C sort
+gh release view v1.1.2 --json assets --jq '.assets[].name' | LC_ALL=C sort
 # expected — exactly the same five assets inspected in step 4:
 #   checksums.txt
-#   sup-kv_1.1.1_Linux_arm64.tar.gz
-#   sup-kv_1.1.1_Linux_arm64.tar.gz.sbom.json
-#   sup-kv_1.1.1_Linux_x86_64.tar.gz
-#   sup-kv_1.1.1_Linux_x86_64.tar.gz.sbom.json
+#   sup-kv_1.1.2_Linux_arm64.tar.gz
+#   sup-kv_1.1.2_Linux_arm64.tar.gz.sbom.json
+#   sup-kv_1.1.2_Linux_x86_64.tar.gz
+#   sup-kv_1.1.2_Linux_x86_64.tar.gz.sbom.json
 
-# Intended body: the complete 1.1.1 CHANGELOG section. Normalize every
+# Intended body: the complete 1.1.2 CHANGELOG section. Normalize every
 # trailing newline to exactly one — the template stops before the newline
 # that precedes the next section, while awk would retain the blank separator.
 perl -0ne '
-  if (/^(## \[1\.1\.1\].*?)(?=^## \[1\.1\.0\])/ms) {
+  if (/^(## \[1\.1\.2\].*?)(?=^## \[1\.1\.1\])/ms) {
     $s = $1; $s =~ s/\n+\z/\n/; print $s;
   }
 ' CHANGELOG.md > /tmp/sup-kv-intended-body.md
@@ -215,7 +215,7 @@ perl -0ne '
 # Exact API body: gh's --jq printer adds a newline. Normalize every trailing
 # newline on both sides to exactly one; existing interior newlines are never
 # collapsed or stripped.
-gh release view v1.1.1 --json body --jq .body |
+gh release view v1.1.2 --json body --jq .body |
   perl -0pe 's/\n+\z/\n/' > /tmp/sup-kv-published-body.md
 
 cmp /tmp/sup-kv-intended-body.md /tmp/sup-kv-published-body.md
@@ -236,15 +236,15 @@ The two links a reader hits first must resolve against the new release:
 ```bash
 grep -n 'releases' README.md   # the Install-from-release section's link
 curl -fsSI https://github.com/Djarvur/sup-kv/releases/latest | grep -i '^location'
-# expected: the location header resolves to .../releases/tag/v1.1.1
+# expected: the location header resolves to .../releases/tag/v1.1.2
 grep -n '^\[1\.1\.1\]:' CHANGELOG.md
-# expected: [1.1.1]: https://github.com/Djarvur/sup-kv/releases/tag/v1.1.1
-curl -fsSI https://github.com/Djarvur/sup-kv/releases/tag/v1.1.1 | head -1
+# expected: [1.1.2]: https://github.com/Djarvur/sup-kv/releases/tag/v1.1.2
+curl -fsSI https://github.com/Djarvur/sup-kv/releases/tag/v1.1.2 | head -1
 # expected: HTTP/2 200 (or HTTP/1.1 200 OK)
 ```
 
 The shipped binary identity closes the loop: download an archive from the release,
-unpack it, and run `./sup-kv --version` — it must report `sup-kv v1.1.0 <commit>
+unpack it, and run `./sup-kv --version` — it must report `sup-kv v1.1.2 <commit>
 <goversion>` (the ldflags stamp matches the tag per `.goreleaser.yaml`'s version
 identity contract).
 
