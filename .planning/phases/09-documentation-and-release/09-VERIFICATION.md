@@ -1,8 +1,8 @@
 ---
 phase: 09-documentation-and-release
-verified: 2026-11-28
-status: human_needed
-score: "9/10 requirements fully verified; DOCS-01 human_needed for the live M-04 archive gap"
+verified: 2026-11-29
+status: passed
+score: "10/10 requirements and all Phase 9 must-haves verified"
 covered_files:
   - ".claude/CLAUDE.md"
   - ".github/dependabot.yml"
@@ -39,6 +39,7 @@ covered_files:
   - ".planning/phases/09-documentation-and-release/09-REVIEW-FIX.md"
   - ".planning/phases/09-documentation-and-release/09-REVIEW.md"
   - ".planning/phases/09-documentation-and-release/09-SECURITY.md"
+  - ".planning/phases/09-documentation-and-release/09-UAT.md"
   - ".planning/phases/09-documentation-and-release/09-UI-REVIEW.md"
   - ".planning/phases/09-documentation-and-release/09-VALIDATION.md"
   - "AGENTS.md"
@@ -102,39 +103,35 @@ covered_files:
   - "internal/udprepl/reuseport_darwin.go"
   - "internal/udprepl/reuseport_other.go"
   - "internal/udprepl/socket.go"
-covered_digest: "v4:sha256:b8b4f0fdb8e166a222901f62c1b273d770e835ecbf80b2bebcc394fcbe13fe77"
+covered_digest: "v4:sha256:caf44084f527c23d75c829c8fae326d3e40194989df03eef2c14bee62c74400a"
 overrides_applied: 1
 overrides:
   - must_have: "09-08 macOS quickstart pair executes on macOS"
     reason: "The ratified option-b contract is a Linux-executed pair plus a marked darwin variant with a loud, named skip; native macOS broadcast was recorded as unable to deliver the topology. This verifier confirms the Linux blocks and the skip/disclosure, not a native macOS execution."
     accepted_by: "phase 9 locked decision / 09-VALIDATION.md"
     accepted_at: "2026-11-28"
-human_verification:
-  - item: "Choose and execute the v1.1.0 publication policy for the full-documentation archive fix"
-    blocking: true
-    reason: "The live v1.1.0 archives still contain six entries and omit the 26 docs pages promised by their shipped README and DEPLOYMENT.md. The remediated source snapshot contains the exact 32-entry set. Replace the v1.1.0 assets or publish a patch release; no tag or asset was changed by this verification."
 ---
 
 # Phase 9: Documentation and Release — Verification Report
 
 **Phase goal:** The documentation is the as-built contract and the milestone ships — every documented mismatch closed, every reference anchored to a test that exists, the deviation registry fully closed, and v1.1 released.
 
-**Verified tree:** `master` at `9ac8f08f380c480c12029c3650cb2b99ccaea997` (PR #40 merged), plus the one-line DOCS-03 checkbox correction in `.planning/REQUIREMENTS.md`. No source or release asset changed in this refresh.
-**Published tag:** annotated `v1.1.0` resolves to `5db21066f17b5d4de1d5344be75ed74bdaa26cb9`, an ancestor of `origin/master`.
-**Verdict:** **human_needed.** The remediated source/configuration and all automated gates are correct. The live release exists, its body is exact, its checksums and binary identity verify, but its original archives predate the full-documentation packaging fix. Therefore the shipped-artifact half of DOCS-01/M-04 and CR-01 remains open pending the maintainer's publication-policy decision.
+**Verified tree:** `master` at `995c65a64194db2ae6f30b0abf6bf2f673d1a8a6` (PR #44 merged), plus the completed `09-UAT.md` status edit. No source or release asset changed in this refresh.
+**Published patch:** annotated `v1.1.1` resolves to `142547fba604436c68b7d3807d55cd1af3c37394`, an ancestor of `origin/master`; release workflow `46247455079` completed successfully.
+**Verdict:** **passed.** All source/config gates and Phase 9 must-haves verify. The maintainer chose the patch path: live v1.1.1 ships the exact 32-entry archive set, valid checksums/SBOMs, the complete 1.1.1 CHANGELOG body, and the expected binary identity. The former human-needed item is discharged by the passed UAT.
 
 ## Goal Achievement
 
 | Goal clause | Source/config verdict | Live artifact verdict | Evidence |
 |---|---|---|---|
-| Every documented mismatch M-01…M-52 closed | VERIFIED | M-04 still open in the published archives | 52 unique master assignments; all 52 tokens present in the ten plan summaries; current README/DEPLOYMENT link closure passes; live archives have six entries and dead documentation links |
-| Every reference anchored to a test that exists | VERIFIED | Same source is not fully packaged live | Registry gate resolved 722 path/symbol/file-and-test citations across 167 rows; independent scan found every backticked `Test…` reference in README, OPERATIONS, CHANGELOG, FORMATS, ARCHITECTURE and SIMULATOR |
+| Every documented mismatch M-01…M-52 closed | VERIFIED | VERIFIED via v1.1.1 patch | 52 unique master assignments; all 52 tokens present in the ten plan summaries; current README/DEPLOYMENT link closure passes; live v1.1.1 archives carry all 26 docs pages and close M-04 |
+| Every reference anchored to a test that exists | VERIFIED | VERIFIED in v1.1.1 | Registry gate resolved 722 path/symbol/file-and-test citations across 167 rows; independent scan found every backticked `Test…` reference in README, OPERATIONS, CHANGELOG, FORMATS, ARCHITECTURE and SIMULATOR |
 | Deviation registry fully closed | VERIFIED | N/A | 167 `| S-` rows; zero table-cell `fixed-in-v1.1(` rows; full status grammar and malformed-payload negative controls pass |
 | Documentation is the as-built contract | VERIFIED | Live archive copy is incomplete | Fresh doc-anchor, executable-block, format-byte, catalog, stack, architecture, archive-glob and release-body guards pass |
-| v1.1 released | VERIFIED | VERIFIED with archive caveat | Live non-draft release; five assets; two Linux archives; no darwin; exact 5,313-byte body after documented CLI-newline normalization; x86_64 binary prints `sup-kv v1.1.0 5db2106 go1.27.4` |
-| Full-doc release packaging (post-phase CR-01) | VERIFIED | NOT YET SHIPPED | Fresh snapshot: two identical 32-entry archives, 26 docs pages, checksums and SBOMs all valid; live v1.1.0 archives: six entries each |
+| v1.1 released | VERIFIED | VERIFIED | Live non-draft v1.1.1 patch; five assets; two Linux archives; no darwin; exact 1,491-byte normalized body; x86_64 binary prints `sup-kv v1.1.1 142547f go1.27.4`; v1.1.0 notes link to the patch |
+| Full-doc release packaging (post-phase CR-01) | VERIFIED | VERIFIED in v1.1.1 | Fresh snapshot and both live archives have identical 32-entry sets, 26 docs pages, valid checksums and SPDX-2.3 syft-1.54.0 SBOMs |
 
-No source/config requirement gap was found. The only blocking gap is the already-published archive set.
+No source/config or shipped-artifact requirement gap remains.
 
 ## Requirements Traceability
 
@@ -142,7 +139,7 @@ Every DOCS ID in `.planning/REQUIREMENTS.md` is declared by at least one Phase 9
 
 | Requirement | Declaring plans | Verdict | Evidence / remaining scope |
 |---|---|---|---|
-| DOCS-01 | 09-01…09-11 | **HUMAN_NEEDED** | Source closure verified: 52/52 M assignments, 167-row registry, zero unclosed rows, 722 resolving citations. Live M-04 remains open because published archives omit referenced docs. |
+| DOCS-01 | 09-01…09-11 | VERIFIED | 52/52 M assignments, 167-row registry, zero unclosed rows, 722 resolving citations. Live M-04 is closed by the v1.1.1 full-documentation archives. |
 | DOCS-02 | 09-01 | VERIFIED | `TestConfigurationDoc`, `TestConfigurationDocRelations`, `TestConfigurationCellExactness`; 23 registered flags in help order, exact defaults/env twins, five env-only knobs, validation catalog and must-match list. |
 | DOCS-03 | 09-07 | VERIFIED | `.planning/REQUIREMENTS.md` now marks DOCS-03 `[x]`. Deployment guide, systemd unit, executable blocks, unit consistency, Linux CI verify/smoke, and unit/guide in both live and snapshot archives are verified; the full-doc archive caveat remains under DOCS-01/CR-01. |
 | DOCS-04 | 09-05 | VERIFIED | 18 ordered S-FAIL rows; seven new runbooks plus clock drift; every metric/label/log cell checked; corrected accepted-vs-rejected drift regimes. |
@@ -151,7 +148,7 @@ Every DOCS ID in `.planning/REQUIREMENTS.md` is declared by at least one Phase 9
 | DOCS-07 | 09-05 | VERIFIED | Complete typed metrics table cross-checked both ways against `metrics.Snapshot`; exact Go-AST log-literal/level set equality; meanings manually compared with exporter HELP text. |
 | DOCS-08 | 09-03, 09-04, 09-09, 09-11 | VERIFIED | Closed registry; AGENTS/CLAUDE stack audits against `go.mod` and 19 packages; architecture package graph, six depguard IDs, ADR index and division-of-labor guards. |
 | DOCS-09 | 09-05, 09-08 | VERIFIED under ratified option-b | Proven-claim checker, executable README/EXAMPLES/DEPLOYMENT blocks, quoted SERVING waits, exact metric/default drift guards. Linux blocks pass; darwin variant is loudly skipped and accurately disclosed. |
-| DOCS-10 | 09-03, 09-07, 09-08, 09-09, 09-10, 09-11 | VERIFIED | Contributor/security/architecture/ADR/simulator/release docs, five hardware blocks with commands, darwin demotion, scrub, working ruleset command, release procedure, tag/release/body/assets. Full-doc archive fix is source-verified but not yet in live v1.1.0 assets. |
+| DOCS-10 | 09-03, 09-07, 09-08, 09-09, 09-10, 09-11 | VERIFIED | Contributor/security/architecture/ADR/simulator/release docs, five hardware blocks with commands, darwin demotion, scrub, working ruleset command, release procedure, v1.1.1 tag/release/body/assets and full-doc archive packaging. |
 
 ### Plan frontmatter cross-reference
 
@@ -272,7 +269,7 @@ Every DOCS ID in `.planning/REQUIREMENTS.md` is declared by at least one Phase 9
 
 | Must-have | Verdict | Evidence |
 |---|---|---|
-| Hand-written 1.1.0 changelog and scrub | VERIFIED | Entry/footer present; no phase/decision suffixes in CHANGELOG or either proto |
+| Hand-written 1.1.0/1.1.1 changelog and scrub | VERIFIED | Both entries/footers present; no phase/decision suffixes in CHANGELOG or either proto |
 | Darwin demoted, CI legs retained | VERIFIED | Linux-only release matrix; native macOS and cross cells remain |
 | Archive files and release header slice | VERIFIED | Full-doc globs and exact live-body comparison pass |
 | Q-09 zero-survivor verification | VERIFIED | No `lastLocal`, `ownHandle`, persist `Parse`, identifier `cover`, or `fsync_darwin.go`; remaining `cover` matches are prose |
@@ -285,16 +282,16 @@ Every DOCS ID in `.planning/REQUIREMENTS.md` is declared by at least one Phase 9
 |---|---|---|
 | Full gate green before shipment | VERIFIED | Fresh lint, race/cover, buf, client-example, vet and red-runner all exit 0 |
 | Registry and 52/52 M completeness | VERIFIED | Fresh registry tests and independent set check |
-| Release procedure executed | VERIFIED historically | Tag/release/workflow/assets/body/binary re-verified live; original snapshot matched its then-current six-entry config |
-| Publication checkpoint honored | VERIFIED historically | Summary records explicit approval; tag is on merged master |
+| Release procedure executed | VERIFIED | v1.1.1 tag/release/workflow/assets/body/binary re-verified live; final snapshot and live archive entry sets match exactly |
+| Publication checkpoint honored | VERIFIED | Maintainer chose and approved the patch path; v1.1.1 tag is on merged master |
 | Recorded outputs are real | VERIFIED | Fresh independent outputs corroborate tag, body, checksums, identity and CI |
-| Current full-doc archive contract shipped | **HUMAN_NEEDED** | Source snapshot is correct at 32 entries; live v1.1.0 remains at six |
+| Current full-doc archive contract shipped | VERIFIED | Live v1.1.1 carries the exact 32-entry set; the former v1.1.0 gap is closed by the patch |
 
 ## Review and Security Disposition
 
 | Finding | Source verdict | Evidence |
 |---|---|---|
-| CR-01 full-doc archives | FIXED IN SOURCE / LIVE OPEN | 32-entry snapshot and 26-page link/glob guard; live archives still six entries |
+| CR-01 full-doc archives | FIXED AND SHIPPED | v1.1.1 live archives and final snapshot both contain the exact 32-entry set; 26-page link/glob guard passes |
 | CR-02 drift regimes | FIXED | Accepted-window vs rejected-beyond-bound prose; 25-hour override disclosed |
 | WR-01 scoped no-auth claim | FIXED | SECURITY/OPERATIONS separate replication/gRPC from metrics mTLS |
 | WR-02 exact config cells | FIXED | Wrong-value/prefix/superstring mutation matrix |
@@ -311,14 +308,13 @@ Every DOCS ID in `.planning/REQUIREMENTS.md` is declared by at least one Phase 9
 
 ## Fresh Verification Evidence
 
-All source/config commands below were run against `9ac8f08` during this verification. The subsequent refresh changes only the DOCS-03 tracking checkbox and this report; it does not invalidate the source/config evidence.
+All commands below were run against final master `995c65a` during this verification. The only working-tree edit outside this report is the completed `09-UAT.md` status record.
 
 | Command | Result |
 |---|---|
 | `make lint` | PASS — config verify + strict golangci-lint |
 | `make test` | PASS — `go test -race -cover ./...` |
-| `go test -race -count=1 ./cmd/sup-kv/ ./internal/app/persist/` | PASS — uncached documentation and format suites |
-| Verbose Phase 9 doc-guard filter | PASS — all selected guards; registry logged 722 citations; archive guard logged 26 pages |
+| Uncached verbose Phase 9 doc/format guard filter | PASS — registry logged 722 citations; archive guard logged 26 pages; executable README/EXAMPLES/DEPLOYMENT blocks passed |
 | `make buf-lint` | PASS |
 | `make buf-breaking` | PASS |
 | `make client-example` | PASS |
@@ -327,28 +323,31 @@ All source/config commands below were run against `9ac8f08` during this verifica
 | `systemd-analyze verify deploy/sup-kv.service` | PASS |
 | `bash scripts/red-runner` | PASS — 7 expectation rows, zero errors; both mutants killed; control passed |
 | `make release-snapshot` | PASS — two Linux archives; exact 32-entry sets; four checksums OK; two SPDX-2.3 syft-1.54.0 SBOMs |
-| Live release complete-body comparison | PASS — intended/published 5,313 bytes after documented newline normalization |
-| Live asset checksum verification | PASS — both archives and both SBOMs match published SHA-256 values |
-| Live x86_64 binary `--version` | PASS — `sup-kv v1.1.0 5db2106 go1.27.4` |
-| Merged CI run `46177943077` | PASS — lint, four gate cells and client-example all successful |
+| Live v1.1.1 archive inspection | PASS — both archives contain identical 32-entry sets matching the final snapshot exactly |
+| Live v1.1.1 complete-body comparison | PASS — intended/published 1,491 bytes after trailing-newline normalization; no generated changelog |
+| Live v1.1.1 asset checksum verification | PASS — both archives and both SBOMs match published SHA-256 values |
+| Live v1.1.1 x86_64 binary `--version` | PASS — `sup-kv v1.1.1 142547f go1.27.4` |
+| Release workflow `46247455079` | PASS — completed successfully on tag commit `142547f` |
+| Final-master CI run `46248283643` | PASS — lint, four gate cells and client-example all successful |
+| v1.1.0 patch notice and latest redirect | PASS — v1.1.0 notes link to v1.1.1; `/releases/latest` redirects to v1.1.1 |
 
 The native macOS cell ran the normal race suite; its Linux-only build/vet and systemd steps are intentionally skipped by workflow conditions. The README/EXAMPLES/DEPLOYMENT darwin walkthroughs use the ratified loud-skip option, so this report does not claim a native macOS broadcast execution.
 
-## Source Tree vs Live v1.1.0 Artifacts
+## Source Tree vs Live v1.1.1 Artifacts
 
-| Property | Remediated source snapshot `9ac8f08` | Live v1.1.0 |
+| Property | Final source snapshot `995c65a` | Live v1.1.1 |
 |---|---|---|
 | Archives | 2 Linux, amd64 + arm64 | 2 Linux, amd64 + arm64 |
-| Entries per archive | 32 | 6 |
-| Documentation pages | 26 | 1 (`docs/DEPLOYMENT.md`) |
-| Root files | AGENTS, CHANGELOG, LICENSE, README | CHANGELOG, LICENSE, README |
+| Entries per archive | 32 | 32 |
+| Documentation pages | 26 | 26 |
+| Root files | AGENTS, CHANGELOG, LICENSE, README | AGENTS, CHANGELOG, LICENSE, README |
 | Unit/binary | present | present |
-| README/DEPLOYMENT local doc links | all packaged | multiple dead links |
+| README/DEPLOYMENT local doc links | all packaged | all packaged |
 | Checksums/SBOMs | valid; SPDX-2.3; syft 1.54.0 | valid; published digests match downloaded bytes |
-| Release body | exact CHANGELOG slice | exact CHANGELOG slice |
-| Binary identity | snapshot build | `sup-kv v1.1.0 5db2106 go1.27.4` |
+| Release body | exact 1.1.1 CHANGELOG slice | exact 1.1.1 CHANGELOG slice |
+| Binary identity | snapshot build | `sup-kv v1.1.1 142547f go1.27.4` |
 
-The live release body capture is 5,314 bytes before removing the one newline added by `gh --jq`; the procedure's normalized intended and published files are both 5,313 bytes and `cmp` exits 0.
+The raw `gh --jq` body capture is 1,494 bytes; after the procedure's trailing-newline normalization, intended and published files are both 1,491 bytes and `cmp` exits 0. The original v1.1.0 release remains historical and now carries a prominent notice linking to the v1.1.1 patch.
 
 ## Manual-Only Scope Discharged by This Verification
 
@@ -361,10 +360,14 @@ The phase validation record correctly calls its automated coverage partial. This
 
 The macOS quickstart remains the single ratified behavioral override; it is not represented as natively executed.
 
+## Human Verification — Discharged
+
+`09-UAT.md` is `status: passed` with its single publication-policy test passed and no gaps. The maintainer chose the patch path; this verifier independently confirmed the v1.1.1 tag, workflow, five assets, exact archive sets, checksums, SBOMs, body, binary identity, v1.1.0 patch notice and latest-release redirect. No human-needed item remains.
+
 ## Tracking Notes
 
-- DOCS-01's checkbox is Complete, but the live M-04 archive gap means the phase goal cannot be called fully shipped until the maintainer chooses replacement assets or a patch release.
-- No tag, release asset, production code or existing phase record was modified by this verification. The only new file is this report.
+- DOCS-03 is `[x]` in `.planning/REQUIREMENTS.md`, and all ten DOCS requirement IDs remain accounted for.
+- No source or release asset was modified by this verification. The report and the already-completed UAT status record are the only Phase 9 documentation changes made here.
 
 ## Covered-Input Fingerprint
 
@@ -414,6 +417,7 @@ Verbatim CLI output:
     ".planning/phases/09-documentation-and-release/09-REVIEW-FIX.md",
     ".planning/phases/09-documentation-and-release/09-REVIEW.md",
     ".planning/phases/09-documentation-and-release/09-SECURITY.md",
+    ".planning/phases/09-documentation-and-release/09-UAT.md",
     ".planning/phases/09-documentation-and-release/09-UI-REVIEW.md",
     ".planning/phases/09-documentation-and-release/09-VALIDATION.md",
     "AGENTS.md",
@@ -478,6 +482,6 @@ Verbatim CLI output:
     "internal/udprepl/reuseport_other.go",
     "internal/udprepl/socket.go"
   ],
-  "covered_digest": "v4:sha256:b8b4f0fdb8e166a222901f62c1b273d770e835ecbf80b2bebcc394fcbe13fe77"
+  "covered_digest": "v4:sha256:caf44084f527c23d75c829c8fae326d3e40194989df03eef2c14bee62c74400a"
 }
 ```

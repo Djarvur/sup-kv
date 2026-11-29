@@ -1,9 +1,9 @@
 ---
-status: testing
+status: passed
 phase: 09-documentation-and-release
 source: [09-VERIFICATION.md]
 started: "2026-11-28T21:35:00+03:00"
-updated: "2026-11-28T21:35:00+03:00"
+updated: "2026-11-29T00:10:00+03:00"
 ---
 
 ## Current Test
@@ -14,28 +14,35 @@ expected: |
   The maintainer chooses one: publish v1.1.1 with the corrected full-doc archives;
   replace the v1.1.0 assets under the existing tag; or leave v1.1.0 unchanged and
   carry the fix into future releases. The chosen action is recorded and executed.
-awaiting: user response
+awaiting: none — completed
 
 ## Tests
 
 ### 1. Decide how to correct the already-published v1.1.0 archives
 expected: The release artifacts match the corrected documentation-packaging contract, or the maintainer explicitly accepts the old v1.1.0 archives as historical.
-result: [pending]
+result: passed — maintainer chose the patch path; v1.1.1 published and verified on 2026-11-29
 
 ## Summary
 
 total: 1
-passed: 0
+passed: 1
 issues: 0
-pending: 1
+pending: 0
 skipped: 0
 blocked: 0
 
 ## Gaps
 
-The v1.1.0 tag and release are live and verified (body, checksums, SBOMs, binary), but
-its original archives contain only six entries and omit documentation pages that the
-shipped README and deployment guide link to. The remediated master (`9ac8f08`) and its
-snapshot produce the correct 32-entry archives (26 docs pages + root docs + unit +
-binary). The maintainer has not answered the publication-policy question, so no new
-tag or replacement assets were created.
+None. Resolution:
+
+- v1.1.1 tag `142547f` published via release workflow `46247455079` (success).
+- Release: https://github.com/Djarvur/sup-kv/releases/tag/v1.1.1
+- Exactly five assets: checksums.txt, two Linux archives, two SPDX-2.3 SBOMs
+  (syft 1.54.0). All four checksum lines verified OK.
+- Both archives contain the exact 32-entry set (26 docs pages + root docs +
+  systemd unit + binary); x86_64 binary reports `sup-kv v1.1.1 142547f go1.27.4`.
+- Published body matches the complete 1.1.1 CHANGELOG slice after trailing-newline
+  normalization; no generated changelog.
+- v1.1.0 release notes now carry a prominent patch notice linking to v1.1.1.
+- The release procedure's full-body comparison was corrected to normalize trailing
+  newlines on both sides (PR #44, master `995c65a`).
