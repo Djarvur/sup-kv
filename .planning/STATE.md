@@ -2,20 +2,18 @@
 gsd_state_version: "1.0"
 milestone: v1.1
 milestone_name: Spec Compliance and Resilience
-current_phase: 9
-current_plan: Not started
-status: completed
+status: Awaiting next milestone
 stopped_at: Phase 9 complete — all phases complete
-last_updated: "2026-11-29T09:46:51.444Z"
+last_updated: "2026-11-29T13:18:14.482Z"
 last_activity: 2026-11-29
-last_activity_desc: Phase 9 complete
-state_head: c21e3b0b6129c3988946971bff9e1590d279904a
+last_activity_desc: Milestone v1.1 completed and archived
+state_head: 37f358ceca66b15b23977972d9adbcb0cf46385a
 progress:
   total_phases: 9
   completed_phases: 9
   total_plans: 105
   completed_plans: 105
-  percent: 100
+current_phase: 9
 ---
 
 # Project State
@@ -29,13 +27,10 @@ See: .planning/PROJECT.md (updated 2026-11-29)
 
 ## Current Position
 
-Phase: 9
-Current Plan: Not started
-Total Plans in Phase: 11
-Status: All phases complete
-Last activity: 2026-11-29 — Phase 9 complete
-
-Progress: [██████████] 100%
+Phase: Milestone v1.1 complete
+Plan: —
+Status: Awaiting next milestone
+Last activity: 2026-11-29 — Milestone v1.1 completed and archived
 
 ## Performance Metrics
 
@@ -595,6 +590,30 @@ Items acknowledged and deferred at milestone close, most recent first:
 | Category | Item | Status | Deferred At | Milestone |
 |----------|------|--------|-------------|-----------|
 | Feature | AUTH-01 HMAC datagram auth; GARB-01 tombstone GC; PFXD-01 per-prefix delete-wins; PEER-01 explicit peer lists; SNAP-01 consumer proto mapping | Tracked in REQUIREMENTS.md v2 section | 2026-11-19 | v1.1 |
+| UAT | Phase 09 09-UAT.md — resolved by v1.1.2 | Acknowledged at close | 2026-11-29 | v1.1 |
+| Deferred | Phase 03: 03-08 — `cmd/sup-kv`'s `freeUDPPort` closes its throwaway socket before the test binds the chosen port, so … | Reviewed at close | 2026-11-29 | v1.1 |
+| Deferred | Phase 03: 03-10 — The same pick-then-bind race recurred once in a combined `go test -race ./internal/udprepl/ ./inter… | Reviewed at close | 2026-11-29 | v1.1 |
+| Deferred | Phase 04: Load-sensitive docs walkthrough flake (`TestExamplesDoc`) status: open **What:** One full-gate run (`go tes… | Reviewed at close | 2026-11-29 | v1.1 |
+| Deferred | Phase 04: `freeUDPPort` pick-then-bind race (inherited WR-04) status: open **What:** One wave-3 gate run failed with … | Reviewed at close | 2026-11-29 | v1.1 |
+| Deferred | Phase 04: `TestCore_keyCountCostFlat` wall-clock ratio flake under full-suite load (inherited IN-03) status: open **W… | Reviewed at close | 2026-11-29 | v1.1 |
+| Deferred | Phase 05: UDP pick-to-bind flake — `cmd/sup-kv/main_test.go` (`freeUDPPort`, `TestLog_formatText`) — pre-existing fla… | Reviewed at close | 2026-11-29 | v1.1 |
+| Deferred | Phase 05: DuplicateNodeID event timeout under full-suite load — `cmd/sup-kv/main_test.go` (`TestLog_formatText`) — pr… | Reviewed at close | 2026-11-29 | v1.1 |
+| Deferred | Phase 05: `TestCore_keyCountCostFlat` wall-clock ratio flake — `internal/app/repl/bench_test.go` — pre-existing flake… | Reviewed at close | 2026-11-29 | v1.1 |
+| Deferred | Phase 05: UDP pick-to-bind flake, repeat — `cmd/sup-kv/main_test.go` (`TestLog_formatText`) — pre-existing flake, unr… | Reviewed at close | 2026-11-29 | v1.1 |
+| Deferred | Phase 05: `TestScenario_dumpNotify` virtual-time harness hang under full-suite load — `internal/app/repl/sim_dump_tes… | Reviewed at close | 2026-11-29 | v1.1 |
+| Deferred | Phase 05: `TestCore_keyCountCostFlat` wall-clock ratio flake, repeat — `internal/app/repl/bench_test.go` — pre-existi… | Reviewed at close | 2026-11-29 | v1.1 |
+| Deferred | Phase 06: 06-01 metadata close-out — `roadmap.update-plan-progress 06` wrote its result into the **v1.0** phase-6 row… | Reviewed at close | 2026-11-29 | v1.1 |
+| Deferred | Phase 06: 06-01 metadata close-out — The v1.1 `4. Protocol` and `5. Persistence` rows in the same table still read `0… | Reviewed at close | 2026-11-29 | v1.1 |
+| Deferred | Phase 06: 06-01 gate run — `go test -race ./api/supkvapi/v1/ ./internal/grpcapi/ ./internal/stand/ ./cmd/...` failed … | Reviewed at close | 2026-11-29 | v1.1 |
+| Deferred | Phase 06: 06-03 metadata close-out — The same `roadmap.update-plan-progress 06` collision recurred: it rewrote the **… | Reviewed at close | 2026-11-29 | v1.1 |
+| Deferred | Phase 06: 06-03 gate run — The documented cross-package UDP port-contention flake fired once in the full `go test -ra… | Reviewed at close | 2026-11-29 | v1.1 |
+| Deferred | Phase 06: 06-02 post-wave gate — The full `make test` failed once in `cmd/sup-kv` `TestMain_lifecycle`: `timed out af… | Reviewed at close | 2026-11-29 | v1.1 |
+| Deferred | Phase 06: 06-07 task-3 verification — The documented cross-package UDP port-contention flake fired once in the combin… | Reviewed at close | 2026-11-29 | v1.1 |
+| Deferred | Phase 07: 07-05 post-wave gate — Two consecutive full `make test` runs failed on the wall-clock flatness gates in `in… | Reviewed at close | 2026-11-29 | v1.1 |
+| Deferred | Phase 07: 07-10 post-wave gate — Four gate attempts during an external load spike (load average 11.5–13 on 16 cores) … | Reviewed at close | 2026-11-29 | v1.1 |
+| Deferred | Phase 07: 07-11 phase gate — First full red-runner attempt exited 1 on one ordinary (un-tabled) stand test — `TestSta… | Reviewed at close | 2026-11-29 | v1.1 |
+| Deferred | Phase 07: 07 re-verification New-3 — The registry's in-range citations that the WR-04 fix did not touch still point a… | Reviewed at close | 2026-11-29 | v1.1 |
+| Deferred | Phase 07: 07 post-fix standing gate — First post-fix full run failed only `TestScenario_dumpNotify/a_failure_window_s… | Reviewed at close | 2026-11-29 | v1.1 |
 
 ## Session Continuity
 
@@ -602,3 +621,7 @@ Last session: 2026-11-29T09:53:56.000Z
 Stopped at: Milestone v1.1 complete — all 9 phases and 105 plans done; v1.1.1 released
 Resume file: None
 Next action: Close milestone v1.1 (/gsd:complete-milestone v1.1)
+
+## Operator Next Steps
+
+- Start the next milestone with /gsd-new-milestone

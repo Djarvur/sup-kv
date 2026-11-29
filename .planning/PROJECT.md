@@ -10,6 +10,22 @@ For service builders on small HA clusters (e.g. two management boards in one app
 
 Every node stays writable at all times with no coordination, and a write confirmed to a client is never lost.
 
+## Current State
+
+- **Milestone v1.1 complete:** 9 phases, 105 plans, 83/83 requirements verified.
+- **Latest release:** v1.1.2 (2026-11-29) — full documentation archives, corrected registry
+  and operator references, registered scheduled acceptance workflow.
+- **Verification:** all nine phase reports `passed`; integration and E2E flows pass;
+  scheduled acceptance run `46259552727` passed all seven jobs, including R-01 ×20.
+- **Known debt:** v2 deferred items (AUTH-01, GARB-01, PFXD-01, PEER-01, SNAP-01),
+  Phase-9 manual verification boundaries, and the accepted PERF-03 target-media gap.
+
+## Next Milestone Goals
+
+- Choose and scope the next milestone with `/gsd:new-milestone`.
+- Candidate v2 work is recorded in `.planning/milestones/v1.1-REQUIREMENTS.md` after
+  archival; no new requirements are implied until that workflow runs.
+
 ## Current Milestone: v1.1 Spec Compliance and Resilience
 
 **Goal:** Close the findings of the 2026-11-19 v1.0 review (`docs/reviews/2026-11-19-v1.0/`) — recovery and burst scenarios meet the stated bounds on real sockets, and every deviation from the Spec is either fixed in code or recorded in a deviation registry.
@@ -138,4 +154,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-11-29 — v1.1 complete: 9 phases, 105 plans, zero unclosed registry rows; v1.1.1 released after the verification audit*
+*Last updated: 2026-11-29 — v1.1 milestone complete and archived; latest release v1.1.2*
