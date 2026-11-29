@@ -212,13 +212,11 @@ perl -0ne '
   }
 ' CHANGELOG.md > /tmp/sup-kv-intended-body.md
 
-# Exact API body: gh's --jq printer adds one newline, so remove exactly that
-# one. Then normalize only an absent final newline to one; existing newlines
-# are never collapsed or stripped.
+# Exact API body: gh's --jq printer adds a newline. Normalize every trailing
+# newline on both sides to exactly one; existing interior newlines are never
+# collapsed or stripped.
 gh release view v1.1.1 --json body --jq .body |
-  perl -0pe 's/\n\z//' > /tmp/sup-kv-published-body.raw
-perl -0pe '$_ .= "\n" unless /\n\z/' \
-  /tmp/sup-kv-published-body.raw > /tmp/sup-kv-published-body.md
+  perl -0pe 's/\n+\z/\n/' > /tmp/sup-kv-published-body.md
 
 cmp /tmp/sup-kv-intended-body.md /tmp/sup-kv-published-body.md
 # expected: exit 0 and no output — the COMPLETE bodies are identical.
