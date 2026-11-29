@@ -81,13 +81,13 @@
     {
       "number": "9",
       "name": "Documentation and Release",
-      "status": "in_progress"
+      "status": "complete"
     }
   ],
   "next": {
-    "command": "/gsd-progress --next",
-    "label": "Advance to the next step (verify)",
-    "reason": "Phase 9 of 9 · ready to verify"
+    "command": "/gsd-new-milestone",
+    "label": "Start a new milestone",
+    "reason": "All phases complete — start a new milestone"
   },
-  "updated_at": "2026-11-28T17:40:11.119Z"
+  "updated_at": "2026-11-29T09:46:51.496Z"
 }

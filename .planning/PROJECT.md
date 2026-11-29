@@ -42,12 +42,13 @@ Every node stays writable at all times with no coordination, and a write confirm
 - ✓ **Observability** — Phase 6 (opt-in mTLS metrics/debug endpoint with in-repo Prometheus text exporter at `/metrics` + expvar/pprof `/debug`; slog JSON default with SUPKV_LOG_LEVEL/FORMAT; OnDiscard seam with distinguishable discard classes and per-class counters; counter seams across repl/persist/udprepl)
 - ✓ **Testing (remaining)** — Phase 6 (TEST-04 failure-scenario suite: 9 deterministic simulator scenarios, real-socket two-node scenarios, 4 two-process exec scenarios on the real binary; TEST-05 benchmarks behind `make bench`: dump-10k, replication burst ~975 w/s, confirmation latency measured under the fast profile — 1 ms debounce / 50 ms max-wait, in-memory dump, two loopback adapters, race off — by `BenchmarkConfirmationLatency`; the model and the default profile are in docs/PERFORMANCE.md)
 - ✓ **Docs, examples, release** — Phase 7 (README quickstart executed VERBATIM by CI incl. kill −9/restart convergence — Linux cell green, macOS leg a named loud-skip per ratified option-b; docs/OPERATIONS.md five trust-model statements machine-anchored + human-verified; docs/EXAMPLES.md 10 CI-executed grpcurl blocks over every RPC; CHANGELOG 1.0.0; goreleaser tool-directive pipeline — tag v1.0.0 → GitHub Release with 4 archives + SBOMs + checksums, shipped binary verified `sup-kv v1.0.0`)
+- ✓ **Spec compliance and resilience (v1.1)** — Phases 1–9: the 167-row deviation registry ends with zero unclosed rows and 722 resolving citations; all 52 documented mismatches are closed; the as-built documentation set is machine-anchored; v1.1.0 shipped 2026-11-28 and the verification-audit patch v1.1.1 shipped 2026-11-29 with complete documentation archives
 
 ### Active
 
 All Active requirements are hypotheses until shipped and validated.
 
-*(v1.1 requirements are defined in REQUIREMENTS.md — derived from the 2026-11-19 v1.0 review with its acceptance criteria carried verbatim; owner decisions 14.1–14.11 of the review are settled and not re-litigated)*
+*(No active requirements — v1.1 is complete. Future work is listed in the v2 requirements section of REQUIREMENTS.md; owner decisions 14.1–14.11 remain settled.)*
 
 ### Out of Scope
 
@@ -113,6 +114,9 @@ Target workloads: service configuration (writes/hour, KiB values, hundreds of ke
 | slog JSON at the binary, OnDiscard seam in the core | Structured logs as the inspectability floor; `internal/app` stays free of slog — the adapter bridges the tap at its own edge (D-08/D-09) | ✓ Validated (Phase 6) |
 | darwin F_FULLFSYNC durability flush in persistfile | Strict superset of File.Sync on darwin (fcntl(2)); closes the phase-3 open planning decision resolved-with-code; other platforms byte-identical | ✓ Validated (Phase 6) |
 | Documentation as machine-verified contract (doc-is-test-input) | CI extracts fenced blocks from README/EXAMPLES/OPERATIONS and executes them verbatim against the built binary — docs cannot rot silently | ✓ Validated (Phase 7) |
+| As-built documentation and registry closure (v1.1) | Configuration, formats, deployment, API, operations, architecture and simulator docs are anchored by tests; the deviation registry is a machine-checked contract with zero unclosed rows | ✓ Validated (Phase 9 — 167 rows, 722 resolving citations, 52/52 mismatches closed) |
+| Complete release archives and hand-written release bodies | Every documentation page referenced by the shipped README/deployment guide ships in the archive; release notes contain only the intended CHANGELOG section, verified by full-body comparison | ✓ Validated (v1.1.1 — 32-entry archives, 26 docs pages, checksums + SBOMs) |
+| Verification-audit patch policy | When post-release review finds artifact or documentation defects, ship a patch rather than silently changing an existing version's bytes | ✓ Validated (v1.1.1 — full-doc archives, corrected guidance and stronger guards; v1.1.0 carries a patch notice) |
 | goreleaser + grpcurl as go.mod tool directives; tag-triggered release workflow | Same-version guarantee as all dev tools; release tooling never a runtime dep; ci.yml (ruleset contract) untouched | ✓ Validated (Phase 7 — v1.0.0 shipped) |
 | macOS quickstart = option-b (Linux CI-verified + marked darwin variant, loud-skip) | macos-15 has no usable broadcast form (255.255.255.255 no-route, probe verdict recorded); D-06 satisfied partially by maintainer decision, honestly recorded | ⚠️ Revisit at v1.0.1+/ruleset window |
 
@@ -134,4 +138,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-11-27 — verification batch complete: phases 1-6 and 8 verified passed (stale VERIFICATION.md regenerated for all seven), phase 9 next*
+*Last updated: 2026-11-29 — v1.1 complete: 9 phases, 105 plans, zero unclosed registry rows; v1.1.1 released after the verification audit*
