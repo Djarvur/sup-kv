@@ -1,14 +1,18 @@
 ---
 phase: 06-api-and-semantics
-verified: 2026-11-29T10:41:52Z
+verified: 2026-11-29T13:06:02Z
 status: passed
 score: 79/79 must-haves verified
 covered_files:
   - .github/workflows/ci.yml
+  - .github/workflows/scheduled.yml
   - .gitignore
   - .golangci.yml
+  - .goreleaser.yaml
   - .planning/REQUIREMENTS.md
   - .planning/ROADMAP.md
+  - .planning/STATE.md
+  - .planning/phases/02-stand-and-simulator-as-tests/red-evidence/20261129T102835Z/summary.txt
   - .planning/phases/06-api-and-semantics/06-01-PLAN.md
   - .planning/phases/06-api-and-semantics/06-01-SUMMARY.md
   - .planning/phases/06-api-and-semantics/06-02-PLAN.md
@@ -40,7 +44,11 @@ covered_files:
   - .planning/phases/06-api-and-semantics/06-RESEARCH.md
   - .planning/phases/06-api-and-semantics/06-REVIEW-DISPOSITION.md
   - .planning/phases/06-api-and-semantics/06-REVIEW-FIX.md
+  - .planning/phases/06-api-and-semantics/deferred-items.md
+  - .planning/phases/09-documentation-and-release/09-UAT.md
+  - .planning/v1.1-MILESTONE-AUDIT.md
   - AGENTS.md
+  - CHANGELOG.md
   - Makefile
   - api/supkvapi/v1/doc.go
   - api/supkvapi/v1/schema_test.go
@@ -50,15 +58,21 @@ covered_files:
   - buf.gen.api.yaml
   - buf.yaml
   - cmd/sup-kv/api_docs_test.go
+  - cmd/sup-kv/archive_test.go
+  - cmd/sup-kv/deviations_test.go
   - cmd/sup-kv/examples_test.go
   - cmd/sup-kv/main.go
   - cmd/sup-kv/main_test.go
+  - cmd/sup-kv/multi_node_docs_test.go
   - cmd/sup-kv/stack_audit_test.go
   - docs/04-MULTI-NODE.md
   - docs/API.md
   - docs/ARCHITECTURE.md
   - docs/EXAMPLES.md
+  - docs/OPERATIONS.md
   - docs/SPEC-DEVIATIONS.md
+  - docs/adr/0005-interface-closed-until-full-key-list.md
+  - docs/setup/release-procedure.md
   - examples/client/README.md
   - examples/client/go.mod
   - examples/client/go.sum
@@ -66,6 +80,7 @@ covered_files:
   - go.mod
   - internal/app/internal/simnet/simnet.go
   - internal/app/persist/codec.go
+  - internal/app/persist/doc.go
   - internal/app/persist/engine.go
   - internal/app/persist/engine_replay_internal_test.go
   - internal/app/persist/engine_test.go
@@ -129,7 +144,7 @@ covered_files:
   - internal/udprepl/three_node_test.go
   - scripts/red-expectations.tsv
   - scripts/red-runner
-covered_digest: "v4:sha256:e40d30faf08cd03f2f6b2f461accb3238d6150fcb4963e74eb76e6aa941d4b5d"
+covered_digest: "v4:sha256:82d565a4e66707fe5a5656f8b056ce1658e9895836a89591770db8445f694681"
 behavior_unverified: 0
 overrides_applied: 0
 decision_coverage:
@@ -151,9 +166,22 @@ coincidental_reliance_items:
 # Phase 6: API and Semantics Verification Report
 
 **Phase Goal:** The gRPC API tells the truth — `wait_for_replication` reports what actually happened, errors are total and path-free, Watch and health behave as documented, and the proto is public so consumers can build against it.
-**Verified:** 2026-11-29T10:41:52Z (current tree `ee9f2e4`, branch `master`)
+**Verified:** 2026-11-29T13:06:02Z (current tree `37f358c`, branch `master`, with the pre-close acknowledgment/disclosure working-tree changes)
 **Status:** passed
-**Re-verification:** Stale-fingerprint regeneration. The previous report (2026-11-27T17:39:48Z, tree `d83c66c`) was `passed` with no `gaps:`. Nine formerly covered inputs changed afterwards: `.github/workflows/ci.yml`, `AGENTS.md`, `Makefile`, `cmd/sup-kv/api_docs_test.go`, `docs/API.md`, `docs/EXAMPLES.md`, `docs/SPEC-DEVIATIONS.md`, `internal/app/repl/core.go`, and `internal/app/storage/store.go`. The two production-code deltas are comment-only; Phase 9 expanded the API reference, refreshed the surrounding docs/registry, and added the as-built package inventory. Every roadmap criterion and all 79 plan truths were re-established from the current files and re-verified below.
+**Re-verification:** Final pre-archive refresh. The previous report (2026-11-29T10:41:52Z, tree `ee9f2e4`) was `passed` with no `gaps:`. The current HEAD is `37f358c`; the working tree also carries the milestone-close acknowledgments/disclosure in `STATE.md`, the phase deferred-item ledgers, and `09-UAT.md`. Since `ee9f2e4`, three formerly covered inputs changed (`.planning/REQUIREMENTS.md` formatting, `docs/04-MULTI-NODE.md` as-built metrics/drift wording, and `docs/SPEC-DEVIATIONS.md` registry structure/links). New final evidence includes the v1.1 milestone audit, v1.1.2 release, active scheduled acceptance workflow, corrected persistence package documentation, and new registry/multi-node doc guards. The Phase 6 plans, summaries, context, research, API schema, API adapter, replication core, storage implementation, and client module are byte-unchanged. Every roadmap criterion and all 79 plan truths were re-checked against the current tree and final acceptance evidence.
+
+## Final Pre-Archive Evidence
+
+| Evidence | Current result | Verification |
+| -------- | --------------- | ------------ |
+| Milestone audit | `TECH DEBT`, no blockers; 83/83 requirements, 9/9 phases, 8/8 integration checks and 8/8 flows | `.planning/v1.1-MILESTONE-AUDIT.md` read on the current tree; Phase 6 row records APIS-01…07 satisfied |
+| Scheduled acceptance | run [`46259552727`](https://github.com/Djarvur/sup-kv/actions/runs/46259552727) completed successfully on `b7f06a2`; all seven jobs green | `gh run view` confirms chaos-seeds, bench-smoke, red-run, race-flake, nightly-stand, red-r01-x20 and deep-fuzz `success` |
+| Hosted R-01 acceptance | 20,000 keys × 20 passed in 1,727 s | Recorded by the milestone audit and confirmed by the successful `red-r01-x20` job; the optional summary-step staleness is recorded tech debt, not a failed acceptance run |
+| v1.1.2 release | release workflow [`46262169684`](https://github.com/Djarvur/sup-kv/actions/runs/46262169684) succeeded on `f13f95f`; exactly five assets | `gh release view v1.1.2` confirms non-draft/non-prerelease, two Linux archives, two SBOMs and checksums |
+| Pre-close acknowledgments | every Phase 6 deferred-item row is `done`; `09-UAT.md` carries `audit_acknowledged` with `passed::scenarios=0` | Current uncommitted acknowledgment/disclosure files read without modification |
+| Local final gates | lint, full race/coverage, build/vet, buf lint/format/breaking, client example and red-runner all green | Re-run first-hand on the final tree; local red-runner 7/7 with both mutants killed |
+
+These milestone-level results corroborate the Phase 6 verdict; they do not replace the requirement-level evidence below.
 
 ## Goal Achievement
 
@@ -169,7 +197,7 @@ coincidental_reliance_items:
 
 ### Observable Truths (plan must-haves)
 
-**Basis:** all 13 PLAN frontmatters were read in full. The 79 truths below were checked against current production code, public schema, docs, client module and tests. Fresh `-race` runs passed for `api/supkvapi/v1` (1.017 s), `storage` (1.831 s), `persist` (2.420 s), `grpcapi` (6.592 s), `udprepl` (3.561 s), and `cmd/sup-kv` (24.558 s); the deterministic repl wait/discovery tests passed in 1.032 s.
+**Basis:** all 13 PLAN frontmatters and all 13 SUMMARYs were re-read; their content is byte-unchanged since the prior pass. The 79 truths below were checked against current production code, public schema, docs, client module, final audit/release/scheduled evidence and tests. Fresh final `-race` runs passed for `api/supkvapi/v1` (1.018 s), `storage` (1.860 s), `persist` (2.499 s), `grpcapi` (8.475 s), `udprepl` (2.946 s), and `cmd/sup-kv` (23.867 s); the deterministic repl wait/discovery tests passed in 1.013 s. The full `make test` run passed with `app/repl` fresh at 24.556 s.
 
 **Score:** 79/79 truths verified; 0 present-behavior-unverified.
 
@@ -224,7 +252,7 @@ coincidental_reliance_items:
 | T-08.3 | 06-08 | Already-tombstoned absent key is untouched: no version burn or redundant record | ✓ VERIFIED | `replayKeys` excludes tombstones; `rollbackKey`/engine `gone` assertion PASS. |
 | T-08.4 | 06-08 | Extra live key makes restore non-no-op; equal state remains empty/no-dump | ✓ VERIFIED | `restoreChanges:259-275`; extra-live and no-op controls PASS. |
 | T-08.5 | 06-08 | Replay/rollback is one sorted union; mid-pass error returns partial installed list | ✓ VERIFIED | `replayKeys:198-209`, `replaySnapshot:161-191`; replay tests PASS. |
-| T-08.6 | 06-08 | Restore/replay docs state full rollback, not additive merge | ✓ VERIFIED | `snapshot.go:44-109,146-160,248-258`; `docs/API.md:250-281`. |
+| T-08.6 | 06-08 | Restore/replay docs state full rollback, not additive merge | ✓ VERIFIED | `snapshot.go:44-109,146-160,248-258`; `internal/app/persist/doc.go:59-76` now states whole-store replacement; `docs/API.md:250-281`. |
 | T-09.1 | 06-09 | `docs/API.md` carries all phase-owned contract sections | ✓ VERIFIED | Current 607-line document includes Public proto, wait, List, Errors, Watch, Snapshots, Transport/health and consumer territory; Phase 9 later completed the surrounding reference. |
 | T-09.2 | 06-09 | Wait docs state write-time set, zero-peer false, Superseded, caller bound and unknown-Ack exclusion | ✓ VERIFIED | `docs/API.md:52-92`; anchor test PASS. |
 | T-09.3 | 06-09 | List docs state both modes, ordering, position token, 256 max, 6 MiB budget, live view and empty-token end | ✓ VERIFIED | `docs/API.md:94-140`; current WR-01 token-domain wording matches code. |
@@ -251,11 +279,11 @@ coincidental_reliance_items:
 | T-12.4 | 06-12 | Shutdown ends every Watch stream with `Unavailable` / `watch hub is shutting down` | ✓ VERIFIED | `watch.go:44-46,502-512`; shutdown test PASS. |
 | T-12.5 | 06-12 | Pending is bounded by watchIngress; overflow sheds/clears and resubscribe heals | ✓ VERIFIED | `watch.go:381-427`; pending-bound test PASS and resubscription snapshot is complete. |
 | T-13.1 | 06-13 | Frozen red evidence hashes equal planning-time literals | ✓ VERIFIED | `519789bd…`, `573fed68…`, `add45b810…` reproduced exactly; runner/TSV unchanged since prior report. |
-| T-13.2 | 06-13 | Full red-runner exits 0 with seven rows and mutation stage green | ✓ VERIFIED (evidence-scope note) | Same-tree full runs `20261129T101344Z` and `20261129T101549Z` report 7/7, 0 errors, four control seeds passing and both mutants killed. This verifier's `20261129T101858Z` attempt failed only R-01 (7,821/8,000 at 20.6 s) while concurrent agents ran a 20× R-01 soak; the other six rows passed. See note below. |
-| T-13.3 | 06-13 | `make lint` and `make test` are green at final tree | ✓ VERIFIED (coincidental-reliance) | Both exit 0; full suite every package `ok`, `app/repl` fresh 42.415 s. See inherited simulator-seed advisory. |
+| T-13.2 | 06-13 | Full red-runner exits 0 with seven rows and mutation stage green | ✓ VERIFIED | Final local `bash scripts/red-runner` exited 0: 7/7 rows, 0 errors, four control seeds passed and both mutants killed. Checked-in same-tree evidence `20261129T102835Z/summary.txt` is also green; scheduled run `46259552727` confirms the hosted red-run job. The transient local evidence directory was removed after reading so this refresh modifies no other planning file. |
+| T-13.3 | 06-13 | `make lint` and `make test` are green at final tree | ✓ VERIFIED (coincidental-reliance) | Both exit 0 on `37f358c` plus the acknowledgment working tree; full suite every package `ok`, `app/repl` fresh 24.556 s. See inherited simulator-seed advisory. |
 | T-13.4 | 06-13 | `make buf-breaking` is green at final tree | ✓ VERIFIED | Exit 0 against `refs/remotes/origin/master`; buf lint/format also exit 0. |
 
-**Evidence-scope note (R-01).** R-01 is a real-socket wall-clock pacing bound. On this host it is close to the threshold and was already adjudicated in the prior report as a throttled-host class; scheduled CI owns the 20/20 acceptance. Today's first verifier run overlapped other agents' `go test -race -count=20` R-01 and replication stress tests and stopped at 7,821/8,000 keys. Two complete same-tree runs on the same host, before/after that overlap, are green including the mutation stage. No Phase-6 production byte differs between those runs, and no gate or expectation row was weakened.
+**Final red-gate note.** The final local run is clean and the hosted scheduled acceptance is green. The earlier R-01 wall-clock miss is superseded by the final local 7/7 result and the authoritative hosted `red-r01-x20` job; no gate or expectation row was weakened.
 
 ### Deferred Items
 
@@ -263,7 +291,8 @@ No Phase-6 must-have gap is deferred. Current-tree observations outside the Phas
 
 | Item | Owner | Evidence / note |
 | ---- | ----- | --------------- |
-| `TestScenario_loss` seed-dependent invariant (`internal/app/repl/sim_scenario_test.go`, unchanged since `49befcf`) | Phase 2 / Phase 8 | One full-suite green depends on the drawn seed avoiding the invariant; carried as the T-13.3 coincidental-reliance advisory. |
+| Phase 6 deferred-item ledger | Milestone close | All seven historical rows are now `done`, meaning reviewed and closed or accepted in `.planning/v1.1-MILESTONE-AUDIT.md`; `STATE.md` records each as “Reviewed at close”. No Phase 6 item remains open. |
+| `TestScenario_loss` seed-dependent invariant (`internal/app/repl/sim_scenario_test.go`, unchanged since `49befcf`) | Phase 2 / Phase 8 | One ordinary full-suite green still depends on the drawn seed avoiding the invariant; carried as the T-13.3 coincidental-reliance advisory. Scheduled chaos acceptance (1,000 seeds, shuffled ×3) is green, but it does not change the ordinary suite's seed selection. |
 | AGENTS calls the compatibility alias a “generated mirror” (`AGENTS.md:76-77`) | Phase 9 documentation | The directory contains only `alias.go`/`doc.go`; `docs/ARCHITECTURE.md:148-152` describes it correctly. Wording cleanup only; no generated schema or code remains there. |
 | Bench-only `TestCore_keyCountCostFlat` ratio under full-suite load | Phase 8 | Not exercised by this verification; no Phase-6 gate depends on it. |
 
@@ -370,28 +399,29 @@ The CLI's filename-oriented heuristic automatically verifies 9/44 links. The rem
 | Behavior | Command | Result | Status |
 | -------- | ------- | ------ | ------ |
 | Strict lint | `make lint` | config verify + full `golangci-lint run ./...` exit 0 | ✓ PASS |
-| Full race/coverage suite | `make test` | exit 0; every package `ok`; app/repl fresh 42.415 s | ✓ PASS |
-| Fresh schema/storage/persist | `go test -race -count=1 -cover ./api/supkvapi/v1 ./internal/app/storage ./internal/app/persist` | all PASS (1.017 / 1.831 / 2.420 s) | ✓ PASS |
-| Fresh API/UDP adapters | `go test -race -count=1 -cover ./internal/grpcapi ./internal/udprepl` | all PASS (6.592 / 3.561 s) | ✓ PASS |
-| Fresh binary/docs | `go test -race -count=1 -cover ./cmd/sup-kv` | PASS 24.558 s | ✓ PASS |
-| Deterministic wait invariants | named repl tests (`TestNotify_supersededResult`, discovery flush, suspend/flush, restart flush) | 4/4 PASS 1.032 s | ✓ PASS |
+| Full race/coverage suite | `make test` | exit 0; every package `ok`; app/repl fresh 24.556 s | ✓ PASS |
+| Fresh schema/storage/persist | final `go test -race -count=1 -cover` run | all PASS (1.018 / 1.860 / 2.499 s) | ✓ PASS |
+| Fresh API/UDP adapters | final `go test -race -count=1 -cover` run | all PASS (8.475 / 2.946 s) | ✓ PASS |
+| Fresh binary/docs | final `go test -race -count=1 -cover ./cmd/sup-kv` | PASS 23.867 s | ✓ PASS |
+| Deterministic wait invariants | named repl tests (`TestNotify_supersededResult`, discovery flush, suspend/flush, restart flush) | 4/4 PASS 1.013 s | ✓ PASS |
 | Build/vet | `go build ./... && go vet ./...` | exit 0 | ✓ PASS |
 | Proto gates | buf lint; buf format diff; make buf-breaking | all exit 0 | ✓ PASS |
 | Client example | `make client-example` | build + vet + tidy no-diff exit 0 | ✓ PASS |
 | Root graph exclusion | `go list ./...` | zero `examples/client` packages | ✓ PASS |
 | Frozen content pin | three `git hash-object` values | exact planning-time literals | ✓ PASS |
-| Full red gate | same-tree `scripts/red-runner` evidence `20261129T101344Z` / `20261129T101549Z` | 7/7, 0 errors; four controls pass; both mutants killed | ✓ PASS (note) |
-| This verifier's red attempt | `bash scripts/red-runner` → `20261129T101858Z` | 6/7; only R-01 wall-clock miss under concurrent 20× soak | ✓ PASS (adjudicated note) |
+| Final local red gate | `bash scripts/red-runner` | exit 0; 7/7 rows, 0 errors; four controls pass; both mutants killed | ✓ PASS |
+| Scheduled acceptance | `gh run view 46259552727` | all seven jobs `success`, including red-run and red-r01-x20 | ✓ PASS |
+| v1.1.2 release | `gh run view 46262169684`; `gh release view v1.1.2` | release workflow success; exactly five assets | ✓ PASS |
 | Wait matrices | handler/adapter/core wait tests | all PASS fresh, including real UDP integration | ✓ PASS |
 | Watch matrix | gate, failed-dump, shutdown, overflow, deletion/order, tie-break | all PASS fresh | ✓ PASS |
 | Mapper/path matrix | total table + six-RPC path test + real adapter | all PASS fresh | ✓ PASS |
 | List/transport matrix | boundaries, token, budget, cost, max recv/send, page fit | all PASS fresh | ✓ PASS |
 | Rollback matrix | engine restore + RPC rollback/partial refusal | all PASS fresh | ✓ PASS |
-| Doc/schema matrices | `TestAPIDoc`, `TestAPIDocPerRPCSections`, `TestExamplesDoc`, `TestSchema_*` | all PASS fresh | ✓ PASS |
+| Doc/schema matrices | `TestAPIDoc`, `TestAPIDocPerRPCSections`, `TestExamplesDoc`, `TestSchema_*`, `TestSpecDeviationsStructure`, `TestMultiNodeDocAsBuilt` | all PASS fresh | ✓ PASS |
 
 ### Probe Execution
 
-No `scripts/*/tests/probe-*.sh` exists and no Phase-6 plan declares a probe script. The phase's executable acceptance runner is `scripts/red-runner`; its same-tree full green evidence includes the mutation stage. The one local R-01 miss is recorded above rather than hidden or rerun with weakened flags.
+No `scripts/*/tests/probe-*.sh` exists and no Phase-6 plan declares a probe script. The phase's executable acceptance runner is `scripts/red-runner`; the final local run passed 7/7 with the mutation stage green, and scheduled run `46259552727` independently passed the hosted red-run job. The transient local evidence directory was removed after inspection so this refresh leaves every other planning file untouched.
 
 ### Requirements Coverage
 
@@ -422,7 +452,7 @@ No ORPHANED requirements: `.planning/REQUIREMENTS.md` maps exactly APIS-01…07 
 | `internal/grpcapi/rollback_test.go` | APIS-07 | all | 0 | No | Notify + store outcome | PASS |
 | `internal/app/persist/{engine_test.go,loader_internal_test.go}` | APIS-04/07 | all | 0 | No | Behavioral | PASS |
 | `api/supkvapi/v1/schema_test.go` | APIS-02/06 | 4 | 0 | No | Descriptor values | PASS |
-| `cmd/sup-kv/{api_docs_test.go,examples_test.go,stack_audit_test.go}` | APIS-01…07 / docs | all | 0 on Linux | No | Anchors + executable docs/inventory | PASS |
+| `cmd/sup-kv/{api_docs_test.go,examples_test.go,stack_audit_test.go,deviations_test.go,multi_node_docs_test.go,archive_test.go}` | APIS-01…07 / final docs-release guards | all | 0 on Linux | No | Anchors, executable docs, registry/citation and release-body checks | PASS |
 
 **Disabled tests on requirements:** 0. The env-gated frozen tests are the designed mechanism and ran through the full runner. **Circular patterns:** 0 — expected values are literals, mathematical bounds or fixed committed corpus seeds, not output generated by the system under test. **Insufficient assertions:** 0 — critical tests assert exact codes/messages/counts or multi-step behavior.
 
@@ -466,7 +496,7 @@ N/A — infrastructure/backend phase with no user-facing elements. Every accepta
 
 ### Gaps Summary
 
-No Phase-6 gaps. All seven APIS requirements are satisfied, all five roadmap success criteria hold, and all 79 plan must-have truths verify on `ee9f2e4`.
+No Phase-6 gaps. All seven APIS requirements are satisfied, all five roadmap success criteria hold, and all 79 plan must-have truths verify on `37f358c` plus the milestone-close acknowledgment/disclosure working tree.
 
 - **Honest wait:** one pre-write capture, honest zero-peer/nil-seam answer, captured-set tracker, no-growth discovery flush, same-call Superseded and real-UDP integration.
 - **Total errors/lifecycle:** ordered path-free mapper, classified snapshot failures, durable Watch gate, Unavailable stream shutdown and one-way health.
@@ -474,9 +504,9 @@ No Phase-6 gaps. All seven APIS requirements are satisfied, all five roadmap suc
 - **List cost:** live key→version view, dual modes, serialized page budget and no whole-store record snapshot.
 - **Public proto:** public schema/generated code, alias-only legacy path, out-of-prefix client module built in CI and consumer-zone documentation.
 
-This regeneration's delta over the previous report is Phase 9's expanded API reference, surrounding docs/registry refresh, as-built package inventory, CI/Makefile comment updates, and comment-only storage/repl cleanups. Later-phase supersessions are explicit in T-03.1, T-05.3, T-10.1, T-10.5 and T-10.6. All standing gates and fresh Phase-6 package tests pass. The only live advisories are the inherited simulator-seed reliance and the AGENTS alias wording; neither changes the Phase-6 verdict.
+This final pre-archive regeneration's delta over the previous report is the v1.1 milestone audit, v1.1.2 release, active scheduled acceptance, corrected persistence package documentation, registry/multi-node/operator reference repairs, new documentation/release guards, and the milestone-close acknowledgments/disclosure. The Phase 6 implementation and phase artifacts are unchanged; the three formerly covered inputs that moved are requirements formatting and the multi-node/registry documentation. All standing gates, fresh Phase-6 package tests, the local red-runner and mutation stage, scheduled acceptance, and the v1.1.2 release workflow pass. Every Phase-6 deferred item is acknowledged `done`; no Phase-6 gap remains. The only live advisories are the inherited simulator-seed reliance and the AGENTS alias wording; neither changes the Phase-6 verdict.
 
 ---
 
-_Verified: 2026-11-29T10:41:52Z_
+_Verified: 2026-11-29T13:06:02Z_
 _Verifier: gsd-verifier_

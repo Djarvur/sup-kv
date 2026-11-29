@@ -6,7 +6,7 @@ entry names what happened, the evidence, and where it is owned.
 ## Deferred Items
 
 - Load-sensitive docs walkthrough flake (`TestExamplesDoc`)
-  status: open
+  status: acknowledged
   **What:** One full-gate run (`go test -race -cover ./...`, wave-3 post-merge gate) failed in the
   "Read a missing key" block with an empty `grpcurl` capture (exit 1, no `NotFound`). The same
   package passes 3/3 in isolation (`go test -race -count=1 ./cmd/sup-kv/`), so the failure is
@@ -16,7 +16,7 @@ entry names what happened, the evidence, and where it is owned.
   serialized docs job or ephemeral-port rewriting if it recurs.
 
 - `freeUDPPort` pick-then-bind race (inherited WR-04)
-  status: open
+  status: acknowledged
   **What:** One wave-3 gate run failed with `probe rx bind: bind udp4 0.0.0.0:<port>: address
   already in use` — the known pick-then-bind race recorded in
   `.planning/phases/03-transport/deferred-items.md` (WR-04). Not caused by Phase 4; the new
@@ -31,7 +31,7 @@ entry names what happened, the evidence, and where it is owned.
   error is "not yet", never a status.
 
 - `TestCore_keyCountCostFlat` wall-clock ratio flake under full-suite load (inherited IN-03)
-  status: open
+  status: acknowledged
   **What:** The 04-13 phase-gate `make test` run failed once with `HandleDatagram(DataRequest):
   1000 keys = 13165.0 ns/op, 50000 keys = 36879.0 ns/op, ratio 2.80` (> the 2.0 bound). The same
   test passed standalone (ratio 0.96 for DataRequest, 1.00 for DataSync) and the full gate

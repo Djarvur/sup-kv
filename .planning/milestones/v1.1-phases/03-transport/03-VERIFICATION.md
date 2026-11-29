@@ -1,6 +1,6 @@
 ---
 phase: 03-transport
-verified: 2026-11-29T10:55:39Z
+verified: 2026-11-29T12:54:14Z
 status: passed
 score: 17/17 must-haves verified
 covered_files:
@@ -36,8 +36,13 @@ covered_files:
   - .planning/phases/03-transport/03-13-SUMMARY.md
   - .planning/phases/03-transport/03-CONTEXT.md
   - .planning/phases/03-transport/03-RESEARCH.md
+  - .planning/phases/03-transport/03-REVIEW-DISPOSITION.md
+  - .planning/phases/03-transport/03-VALIDATION.md
+  - .planning/phases/03-transport/deferred-items.md
+  - .planning/v1.1-MILESTONE-AUDIT.md
   - Makefile
   - cmd/sup-kv/configuration_test.go
+  - cmd/sup-kv/deviations_test.go
   - cmd/sup-kv/main.go
   - cmd/sup-kv/main_test.go
   - cmd/sup-kv/operations_test.go
@@ -120,7 +125,7 @@ covered_files:
   - internal/udprepl/three_node_test.go
   - scripts/red-expectations.tsv
   - scripts/red-runner
-covered_digest: "v4:sha256:74ff6f9bb35ddfc685e1fb14f4c6391c9afa6f905f243fe7d5d1e78057985ed6"
+covered_digest: "v4:sha256:faf121b8296f36174e2ea14aaf610c487f790bdc9c078c9cfa304dfa1718456d"
 behavior_unverified: 0
 overrides_applied: 0
 re_verification:
@@ -129,16 +134,16 @@ re_verification:
   gaps_closed: []
   gaps_remaining: []
   regressions: []
-  note: "Stale-fingerprint regeneration on master ee9f2e4. Phase 9 rewrote covered operations/deviation documentation; later work also added the darwin test-only SO_REUSEPORT split and relocated persistence confirmation into confirm.go/scheduler.go. Every Phase-3 must-have was rechecked against the current tree. The scheduled red-r01-x20 job remains the 20x acceptance owner; no new local 20x pass is claimed."
+  note: "Final pre-archive refresh on master 37f358c. The milestone audit, v1.1.2 release, pre-close acknowledgments and hosted scheduled acceptance are now present. Scheduled run 46259552727 completed red-r01-x20 successfully at b7f06a2 in 1727 seconds; the transport source and tests are byte-identical between b7f06a2 and 37f358c. Every Phase-3 must-have was rechecked and the covered-input fingerprint regenerated through the CLI."
 ---
 
 # Phase 3: Transport Verification Report
 
 **Phase Goal:** The UDP transport meets the review's stated bounds on real sockets — sending is paced and bounded, buffers are configured and reported, input is validated before it can touch the clock — so the recovery and burst scenarios converge within their documented limits.
 
-**Verified:** 2026-11-29T10:55:39Z at tree `ee9f2e4`
-**Status:** passed (17/17 must-haves verified against the current tree)
-**Re-verification:** Yes — stale-fingerprint regeneration after later-phase documentation and transport-adjacent changes.
+**Verified:** 2026-11-29T12:54:14Z at tree `37f358c`
+**Status:** passed (17/17 must-haves verified against the current pre-archive tree)
+**Re-verification:** Yes — final pre-archive refresh after the milestone audit, v1.1.2 release, and successful hosted R-01 ×20 acceptance.
 
 ## Goal Achievement
 
@@ -147,7 +152,7 @@ re_verification:
 | # | Truth | Status | Evidence |
 |---|-------|--------|----------|
 | 1 | DataSync listings are enqueued and drained at one datagram per `floor(1s/sync_response_rate)`, with one in-flight round per destination and rotating start chunks | ✓ VERIFIED | `syncResponseInterval` is derived once in `core.go:1037`; `syncListing:2535` advances `nextSync` even when busy; `admitListing:2585` rotates by `rotation % len(chunks)`; `drainListings:2727` emits at most one due datagram and advances from actual emission time. `TestSync_pacing`, `TestSync_rotation`, `TestSync_listingBusy`, `TestSync_triggers` and restart tests pass under `-race`. |
-| 2 | Two real Linux nodes converge from 20 000 keys × 1 KiB within the documented R-01 bound; the 20× acceptance is owned by the scheduled CI job | ✓ VERIFIED | Current single documented-scale run passed in 113.13 s; local 8 000-key run passed in 37.70 s. The bound remains `2*syncInterval + paced + margin` in `stand_red_test.go:319-321`. `.github/workflows/scheduled.yml:149-183` carries `red-r01-x20`, `-count=20`, both env gates, `-timeout 110m`, and `timeout-minutes:120`. Per 03-13's recorded decision, that scheduled job owns 20/20 acceptance; this report does not claim a new local 20× pass. |
+| 2 | Two real Linux nodes converge from 20 000 keys × 1 KiB within the documented R-01 bound, 20 runs out of 20 in CI | ✓ VERIFIED | Scheduled workflow run [46259552727](https://github.com/Djarvur/sup-kv/actions/runs/46259552727) completed `red-r01-x20` successfully at `b7f06a2`: the exact `-count=20` test passed in 1,727 s. The transport source/tests are byte-identical from `b7f06a2` through current `37f358c`. The bound remains `2*syncInterval + paced + margin` in `stand_red_test.go:319-321`; the workflow keeps both env gates, `-timeout 110m`, and `timeout-minutes:120`. |
 | 3 | Socket buffers are configured, read back and logged; the core consumes a cheap key→version view rather than a store copy | ✓ VERIFIED | `configureSocketBuffers` sets then `getsockopt`-reads both values (`socket.go:148-183`); `checkSendBuffer:224` enforces the inclusive 65 507-byte floor; `main.go:681` logs the returned values. `StateStore` (`core.go:403-437`) exposes view reads plus `Observe`/`Generation`, not `Records`. Buffer read-back, startup-log and store-view tests pass. |
 | 4 | Event-loop cost does not grow with the unacked set | ✓ VERIFIED | Phase 8 strengthened the old timing-ratio gate: `TestCore_unackedCostFlat` (`bench_test.go:398`) requires zero pending-entry inspections at both 10 and 10 000 unacked records. `retryHeap` is indexed, `UnackedStats`/`PeerCount` are O(1), and `pendingByKey` is maintained only at `trackLocalWrite:2442` and equality-guarded `removePending:3462`. Fresh package race tests pass. |
 | 5 | A returning peer drains 10 000 unacked 1 KiB records within `N/sync_response_rate + 10 s`, with at most 3N retransmits | ✓ VERIFIED | `TestRed_R02_unackedDrain` passed first-hand in 42.86 s with precondition `10000/10000 unacked`; the test polls the documented bound and caps retransmits at `3*redDrainKeys` (`stand_red_test.go:426-443`). Record sends are paced and the ladder is armed at emission (`core.go:3033-3082`). |
@@ -162,7 +167,7 @@ re_verification:
 | 14 | Ack-by-peer travels as an Outbox result to adapter trackers and waiters, without snapshot diffing or polling | ✓ VERIFIED | `port.Outbox` has independent message/result streams and four result kinds (`port/repl.go:137-243`); core emits at resolution sites; adapter creates trackers before enqueue and deletes them on every return path (`loop.go:234-247,342-447`). `wait.go` contains no poll/appearance loop and reports only observed tracker results. Later APIS-01 semantics (zero peers reports honest false) remain intact. |
 | 15 | The sync-answer queue is bounded and deduplicated | ✓ VERIFIED | `maxEgressEntries=32768`; identity is `(handle, kind, key)`; `enqueueResponse:2234` dedupes and `dropOldestEgress:2254` removes the evicted identity in lockstep. `TestEgress_boundedDeduped` proves two 1 000-key listings leave 1 000 answers; cap/identity/drain tests pass. |
 | 16 | Q-09 dead code is removed and darwin still builds | ✓ VERIFIED | No live `lastLocal`, `ownHandle`, exported `persist.Parse`, `syncDurable`, or platform fsync shim remains. The capture proof now lives in `persist/confirm.go:184-221` and `persist/scheduler.go:201-248`; `fsops.go` calls `File.Sync()` directly. Native and darwin/arm64 build+vet pass. |
-| 17 | The red expectation table and mutation stage remain effective | ✓ VERIFIED | Fresh `scripts/red-runner` evidence `20261129T105452Z`: all 7 rows `pass,run`, 0 errors; control passes four corpus seeds; both `sync-without-tombstones` and `periodic-sync-disabled` mutants are non-no-op, compile, and are killed by seed `848612892191557850`. All seven rows are now green because Phases 4/5 also completed; the three transport rows remain green. |
+| 17 | The red expectation table and mutation stage remain effective | ✓ VERIFIED | Scheduled run `46259552727` completed `red-run` successfully at `b7f06a2`: 7/7 expectation rows and both mutant kills. Local evidence `20261129T105452Z` independently records all 7 rows `pass,run`, 0 errors, control 4/4, and both mutants killed by seed `848612892191557850`. All seven rows are green because Phases 4/5 also completed; the three transport rows remain green. |
 
 **Score:** 17/17 truths verified (0 present, behavior-unverified).
 
@@ -186,7 +191,7 @@ The 13 plans declare 36 artifact paths. `gsd-tools verify artifacts` reports 34/
 | `internal/udprepl/maxdatagram.go`, `maxdatagram_test.go` | Real-codec size oracle | ✓ EXISTS + SUBSTANTIVE + WIRED | Consumed by centralized config validation; accepted-domain property passes. |
 | `internal/metrics/metrics.go`, `internal/udprepl/mirror.go` | Transport metrics | ✓ EXISTS + SUBSTANTIVE + WIRED | Pacing, queue, drop, read-error and discard values trace to live core/adapter state. |
 | `scripts/red-runner`, `red-expectations.tsv` | Expectation and mutation gates | ✓ EXISTS + SUBSTANTIVE | Fresh 7/7 row pass and both mutant kills. |
-| `.github/workflows/scheduled.yml`, `Makefile` | 20× CI owner and stand soak | ✓ EXISTS + SUBSTANTIVE | Exact 20× command and bounded timeouts; `race-soak` includes `./internal/stand/`. |
+| `.github/workflows/scheduled.yml`, `Makefile` | 20× CI owner and stand soak | ✓ EXISTS + SUBSTANTIVE + OBSERVED GREEN | Exact 20× command and bounded timeouts; scheduled run `46259552727` passed `red-r01-x20` in 1,727 s; `race-soak` includes `./internal/stand/`. |
 
 **Artifacts:** 27/28 unique declared paths exist and are substantive; 1 adapter entry file relocated intact.
 
@@ -210,7 +215,7 @@ The CLI's literal-path heuristic reports 3/39 links verified. The remaining resu
 | `internal/grpcapi/server.go` | `internal/udprepl/loop.go` | Set/Delete pass wait flag and write-time peers | ✓ WIRED | `server.go:233-241,285-293,393+` |
 | `internal/app/internal/simnet/simnet.go` | `internal/app/repl/core.go` | Same production core and view adapter | ✓ WIRED | Simulator implements current `StateStore`; chaos/scenario suites pass |
 | `internal/udprepl/mirror.go` | `internal/metrics/metrics.go` | Live atomics/accessors feed exporter | ✓ WIRED | Discard, unacked, retransmit, pacing, queue, drop and read-error sources |
-| `internal/stand/stand_red_test.go` | `.github/workflows/scheduled.yml` | Exact R-01 test at 20 000 keys, count 20 | ✓ WIRED | `scheduled.yml:149-183`; 03-13 records the scheduled acceptance owner |
+| `internal/stand/stand_red_test.go` | `.github/workflows/scheduled.yml` | Exact R-01 test at 20 000 keys, count 20 | ✓ WIRED + GREEN | `scheduled.yml:149-183`; run `46259552727`, job `141335849599`, passed in 1,727 s on byte-identical transport code |
 | `scripts/red-runner` | `store.go` / `core.go` | Per-mutant overlay source and clean-tree checks | ✓ WIRED | Fresh control pass and both mutant kills |
 | `Makefile` | `internal/stand` | `race-soak` package list | ✓ WIRED | `Makefile:103-104` |
 
@@ -231,12 +236,12 @@ The CLI's literal-path heuristic reports 3/39 links verified. The remaining resu
 
 ### Behavioral Spot-Checks
 
-All machine-verifiable bounds were re-run first-hand at tree `ee9f2e4` on 2026-11-29.
+Current lint/tests were re-run at tree `37f358c` on 2026-11-29. Real-socket acceptance is established by the fresh scheduled run at `b7f06a2` plus prior first-hand local runs; the transport source and tests are byte-identical between those trees.
 
 | Behavior | Command | Result | Status |
 | -------- | ------- | ------ | ------ |
-| Full lint gate | `make lint` | config verify + strict lint clean | ✓ PASS |
-| Full race/coverage suite | `make test` | every package ok; repl 93.2%, stand 82.8%, udprepl 89.6% | ✓ PASS |
+| Full lint gate | `make lint` at `37f358c` | config verify + strict lint clean | ✓ PASS |
+| Full race/coverage suite | `make test` at `37f358c` | every package ok; repl 93.2%, stand 82.8%, udprepl 89.6% | ✓ PASS |
 | Uncached Phase-3 package tests | `go test -race -count=1` over version/storage/persist/repl/udprepl/grpcapi/config/metrics | all ok (repl 45.027 s) | ✓ PASS |
 | Binary boundaries + real-socket delivery | targeted `cmd/sup-kv` and `internal/stand` tests | ok (cmd 2.281 s, stand 5.901 s) | ✓ PASS |
 | R-02 drain and burst | `SUPKV_RED_TESTS=1 go test -race -count=1 ... -run '^TestRed_R02_(unackedDrain\|burst)$'` | drain PASS 42.86 s; burst PASS 15.88 s | ✓ PASS |
@@ -246,9 +251,10 @@ All machine-verifiable bounds were re-run first-hand at tree `ee9f2e4` on 2026-1
 | Native/Darwin build and vet | `go build ./...`, `go vet ./...`, darwin/arm64 equivalents | clean | ✓ PASS |
 | Dependency cleanliness | `go mod tidy && git diff --exit-code go.mod go.sum` | no diff | ✓ PASS |
 | Benchmark smoke | `make bench-smoke` | all benchmarks rendered p50/p99 | ✓ PASS |
-| Scheduled 20× R-01 | `.github/workflows/scheduled.yml` `red-r01-x20` | configured acceptance owner; no new hosted 20× result claimed | ✓ WIRED (standing CI acceptance) |
+| Scheduled 20× R-01 | workflow run `46259552727`, job `red-r01-x20` at `b7f06a2` | exact `-count=20` test PASS in 1,727 s; all seven scheduled jobs succeeded | ✓ PASS (hosted 20/20 acceptance) |
+| Scheduled red/mutation gate | workflow run `46259552727`, job `red-run` at `b7f06a2` | 7/7 expectation rows; both mutants killed | ✓ PASS |
 
-A redundant local `-count=20` soak was started during this regeneration and stopped at the coordinator's request because the standing scheduled job already owns that acceptance. It is not counted as evidence.
+The hosted R-01 ×20 result closes the previously open XPORT-01 acceptance evidence. No redundant local 20× soak was run for this pre-archive refresh.
 
 ### Probe Execution
 
@@ -260,7 +266,7 @@ All 13 requirement IDs are declared across the plan frontmatter and mapped to Ph
 
 | Requirement | Source Plan | Description | Status | Evidence |
 |-------------|-------------|-------------|--------|----------|
-| XPORT-01 | 03-07, 03-12, 03-13 | Paced rotating sync and R-01 convergence | ✓ SATISFIED | Truths 1-3; local and documented-scale single runs pass; scheduled 20× owner wired |
+| XPORT-01 | 03-07, 03-12, 03-13 | Paced rotating sync and R-01 convergence | ✓ SATISFIED | Truths 1-3; hosted scheduled R-01 ×20 passed in 1,727 s on byte-identical transport code |
 | XPORT-02 | 03-05, 03-07, 03-12, 03-13 | Flat unacked cost, paced retransmits, drain and burst | ✓ SATISFIED | Truths 4-6; deterministic cost gates; R-02 both pass |
 | XPORT-03 | 03-08, 03-09, 03-12 | Key/value/datagram ceilings | ✓ SATISFIED | Truth 7; API, receive, startup and property proofs |
 | XPORT-04 | 03-03, 03-08, 03-12 | Versions validated before clock | ✓ SATISFIED | Truth 8; counting-clock proof and configurable bound |
@@ -316,31 +322,31 @@ None. Every Phase-3 acceptance criterion is programmatic: real-socket bounds, pr
 
 ## Gaps Summary
 
-**No gaps found.** All 17 must-haves are verified against the current tree `ee9f2e4`, and all 13 XPORT requirements are satisfied.
+**No gaps found.** All 17 must-haves are verified against the current pre-archive tree `37f358c`, and all 13 XPORT requirements are satisfied.
 
 - Paced and bounded sending is real: listing, record and egress streams share normalized pacing; listings rotate; retransmit ladders arm at emission; the answer queue is bounded and deduplicated.
 - Buffers are configured and reported honestly: kernel read-backs are logged, the 65 507-byte send floor is enforced, and 1/20/60 KiB values deliver byte-exact.
 - Input is validated before the clock: the validation pipeline precedes every handler/store/clock path, proven by zero Tick/Update for invalid classes.
-- Recovery and burst scenarios pass first-hand: documented-scale R-01 single run, R-02 drain and R-02 burst are green. The scheduled `red-r01-x20` job remains the standing 20/20 acceptance owner per 03-13.
-- Later-phase changes did not regress the phase: the darwin reuse option is test-only, current wait semantics are stronger, persistence confirmation moved with its proof intact, and the full red/mutation gate is green.
+- Recovery and burst scenarios pass: R-02 drain and burst are green, and hosted scheduled run `46259552727` completed R-01 ×20 successfully in 1,727 s on transport code byte-identical to the current tree.
+- Later-phase and pre-archive changes did not regress the phase: the darwin reuse option is test-only, current wait semantics are stronger, persistence confirmation moved with its proof intact, the milestone audit records XPORT-01…13 satisfied, and the full scheduled red/mutation gate is green.
 
 Evidence-scope notes:
-1. **20× ownership:** no new local or hosted 20× result is claimed. The scheduled job is the acceptance owner recorded by 03-13; the aborted redundant local soak is not evidence.
+1. **Hosted 20× acceptance closed:** scheduled workflow run [46259552727](https://github.com/Djarvur/sup-kv/actions/runs/46259552727) passed `red-r01-x20` at `b7f06a2` in 1,727 s. `git diff b7f06a2..37f358c` shows no change to the transport/core/socket/stand/config/gRPC/metrics source or tests, so the hosted result applies directly to this tree. The milestone audit records this as closing the previously open XPORT-01 evidence.
 2. **Later default change:** `max_clock_lead` is now 2 minutes, not Phase 3's original 60 seconds. Phase 7 changed it deliberately to keep the drift-warning window reachable; configurability and pre-clock rejection remain satisfied.
 3. **Known relocations:** `internal/udprepl/repl.go` is now five named adapter files; persistence confirmation is now `confirm.go`/`scheduler.go`. Artifact-verb failures are these known path false negatives, not missing behavior.
 4. **Key-link heuristic:** the CLI reports 3/39 because it searches literal target paths; Go package-qualified and same-file links were verified manually.
-5. **Working tree:** other verifiers modified unrelated Phase 1/2/4/5/6/8 reports and created red-evidence directories. No production source or test file was modified by this regeneration.
+5. **Pre-close acknowledgments/disclosure:** `.planning/v1.1-MILESTONE-AUDIT.md` records 83/83 requirements, 9/9 phases, no critical blockers, and explicit remaining tech debt/manual boundaries outside Phase 3. Phase 3 deferred items are acknowledged as closed/accepted. Existing unrelated planning-file modifications were left untouched; this refresh changes only `03-VERIFICATION.md`.
 
 ## Verification Metadata
 
 **Verification approach:** Goal-backward from ROADMAP success criteria and all 13 PLAN must_have sets.
 **Must-haves source:** `.planning/ROADMAP.md` Phase 3 plus `03-01-PLAN.md` through `03-13-PLAN.md`.
-**Automated checks:** 11 check groups passed, 0 failed; scheduled 20× remains the standing CI acceptance.
+**Automated checks:** 13 check groups passed, 0 failed, including current lint/tests and hosted scheduled R-01 ×20 plus red/mutation acceptance.
 **Human checks required:** 0.
-**Total verification time:** approximately 48 minutes, including first-hand real-socket runs and the stopped redundant soak.
-**Fingerprint:** computed through `gsd-tools verification.fingerprint`; 116 covered inputs (26 PLAN/SUMMARY artifacts plus 90 declared evidence/config/doc inputs). The report itself is excluded.
+**Total verification time:** approximately 32 minutes for this pre-archive refresh, including current gates and scheduled-run inspection.
+**Fingerprint:** computed through `gsd-tools verification.fingerprint`; 121 covered inputs (26 PLAN/SUMMARY artifacts plus 95 declared evidence/config/doc inputs). The report itself is excluded.
 
 ---
 
-_Verified: 2026-11-29T10:55:39Z_
+_Verified: 2026-11-29T12:54:14Z_
 _Verifier: ZCode (gsd-verifier)_
