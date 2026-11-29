@@ -23,7 +23,7 @@ current_phase: 9
 See: .planning/PROJECT.md (updated 2026-11-29)
 
 **Core value:** Every node stays writable at all times with no coordination, and a write confirmed to a client is never lost.
-**Current focus:** Milestone v1.1 complete — ready to close
+**Current focus:** Planning next milestone
 
 ## Current Position
 
@@ -36,7 +36,7 @@ Last activity: 2026-11-29 — Milestone v1.1 completed and archived
 
 **Velocity:**
 - v1.0 (archived): 38 plans, 7 phases — avg ~10 min/plan; full per-plan history in [milestones/v1.0-ROADMAP.md](milestones/v1.0-ROADMAP.md)
-- v1.1: 105 plans, 9 phases — v1.1.0 released 2026-11-28; verification-audit patch v1.1.1 released 2026-11-29
+- v1.1: 105 plans, 9 phases — v1.1.0 released 2026-11-28; audit patches v1.1.1 and v1.1.2 released 2026-11-29
 
 **By Phase:**
 
@@ -617,10 +617,10 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-11-29T09:53:56.000Z
-Stopped at: Milestone v1.1 complete — all 9 phases and 105 plans done; v1.1.1 released
+Last session: 2026-11-29T13:20:00.000Z
+Stopped at: Milestone v1.1 complete and archived; latest release v1.1.2
 Resume file: None
-Next action: Close milestone v1.1 (/gsd:complete-milestone v1.1)
+Next action: Start the next milestone (/gsd:new-milestone)
 
 ## Operator Next Steps
 
