@@ -122,13 +122,16 @@ notification can no longer widen the set after `WritePeers` captured it.
 
 The bounds are code constants in `internal/app/repl/core.go`. Every discarded
 datagram class (including `bad_sync_header`) and the egress-queue drop are
-published in the `/metrics` families; the four replication-core queue counters
-below are exported accessors that the tests and the simulator read —
-**test-visible today, not yet published**: Phase 7's OBSV catalog owns their
-metrics families and names (OBSV-03/OBSV-05), so no `/metrics` series is
-promised for them by this document yet. Nothing is dropped or evicted without
-a count, but reading `Core.SyncStreamDropped`, `Core.ListingDropped` or
-`Core.NotificationsRegressed` today means a test, not a scrape.
+published in the `/metrics` families. The four replication-core queue counters
+are exported accessors and are also published: `supkv_replication_listings_dropped_total`
+(refused listing triggers), `supkv_replication_sync_streams_dropped_total`
+(partial streams evicted by the accumulator bounds),
+`supkv_replication_listed_keys_evicted_total` (retained listed keys released
+by whole-peer eviction or expiry) and
+`supkv_replication_notifications_regressed_total` (local-write notifications
+ignored as not greater than the tracked version). Nothing is dropped or
+evicted without a count, and the same values are available to tests, the
+simulator and a scrape.
 
 | Bound | Value | What it bounds | Why this value |
 |---|---|---|---|
@@ -223,11 +226,14 @@ its owner.
   hardening. Each row is O(1), and the retained listed-key payload is capped
   at `maxListedKeysTotal` with whole-peer-set eviction
   (`Core.retainListedKeys`), so spoofed peers cannot pin peers × keys.
-- **Listing drift is not in MergeStats (residual, Phase 7 OBSV-05).** A
-  listing part's maximum version reaches the clock (`StateStore.Observe`),
-  but listing drift does not increment `MergeStats`
-  (`internal/app/repl/merge_stats_test.go#TestMergeStats_listingAndStaleExcluded`).
-  Phase 7 owns drift semantics and the catalog that will expose it.
+- **Listing drift is counted once per offending part (OBSV-05).** A listing
+  part's maximum version reaches the clock (`StateStore.Observe`), and a part
+  whose maximum leads local wall time by more than `drift_warn` increments
+  `MergeStats.DriftWarnings` once — never per entry — and emits the
+  rate-limited `Clock drift` WARN. `MergeStats.Conflicts` stays zero because
+  a listing is not a record merge. The published counter is
+  `supkv_clock_drift_warnings_total`; the test is
+  `internal/app/repl/merge_stats_test.go#TestMergeStats_listingAndStaleExcluded`.
 
 ## Handoffs
 
@@ -237,6 +243,6 @@ its owner.
 - **Phase 9** owns the node-replacement runbook text, including what happens
   when the neighbour never appears: an empty-disk node waits
   `--startup-gate-empty` (default 60 s) before opening.
-- **Phase 7 (OBSV)** owns the drift semantics (the listing-drift decision
-  above) and the one-point configuration-relation validation for
-  `startup_gate_empty` against `startup_gate`.
+- **Phase 7 (OBSV)** delivered the drift semantics and metric catalog; the
+  current behavior is recorded above. Phase 9 keeps this document aligned
+  with the shipped binary.

@@ -338,8 +338,9 @@ The endpoint serves:
   - dumps — `supkv_dumps_duration_seconds` is the last dump attempt's
     encode and save, `supkv_dumps_total` the attempts,
     `supkv_dumps_errors_total` the failures, `supkv_dumps_failures_total`
-    the failures by class (`disk_full`, `permission`, `other` — `other` is
-    the clamped residual, so every scrape carries all three),
+    the failures by class (`disk_full`, `permission`, `other` — each class is
+    its own explicitly counted monotone counter, so every scrape carries all
+    three without a derived residual),
     `supkv_dumps_unconfirmed_total` the writes answered before their
     covering dump completed, `supkv_dump_load_total` the startup outcome
     (`prompt`, `main`, `backup`, `unusable`) and
@@ -491,8 +492,8 @@ family the exporter does not render.
 
 **Symptom.** One ERROR `Dump failed` record per failed dump attempt, carrying
 the failure class — `disk_full` (the disk is out of space), `permission` (the
-dump path rejects the write) or `other` (the clamped residual, for example a
-missing directory or an I/O error) — and
+dump path rejects the write) or `other` (an explicitly counted monotone class,
+for example a missing directory or an I/O error) — and
 `supkv_dumps_failures_total{class=disk_full}` rises in step. Writes whose
 covering dump does not complete within the confirmation timeout are answered
 `Unavailable` and counted in `supkv_dumps_unconfirmed_total`. Health stays
