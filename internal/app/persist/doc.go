@@ -59,13 +59,13 @@
 // dump under the adapter-validated name, so the snapshot is byte-identical
 // to the confirmed on-disk state at creation; a failed flush aborts with
 // nothing copied. Restore decodes the snapshot with the same codec and
-// replays ONLY the snapshot's keys through the store's ordinary write path
-// with fresh versions: a snapshot-live value beats a current tombstone, a
-// snapshot tombstone beats a current live value, and keys absent from the
-// snapshot keep their state untouched; the snapshot's own versions are
-// never re-installed, so a restored state replicates and wins by normal LWW
-// like any write. Replaying the same snapshot twice converges to the
-// snapshot's values — the second restore's fresh versions beat the first's.
+// replaces the whole store with that snapshot's state through ordinary
+// writes/deletes carrying fresh versions: snapshot-live values beat current
+// tombstones, snapshot tombstones beat current live values, and keys absent
+// from the snapshot are deleted with fresh tombstones so the rollback
+// replicates and wins by normal LWW. The snapshot's own versions are never
+// re-installed. Replaying the same snapshot twice converges to the snapshot's
+// values — the second restore's fresh versions beat the first's.
 // Tombstone no-ops (nothing to beat, no version burned) and values a
 // config-shrunk limit rejects are skipped, never errors. Both operations
 // require a running Run goroutine like every blocking engine call, and

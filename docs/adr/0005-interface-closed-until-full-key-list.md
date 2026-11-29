@@ -8,7 +8,7 @@ status: accepted
 
 # 0005 — The interface stays closed until the full key list arrives
 
-**accepted (by default; reopenable at Phase 4/6 discussion before implementation)**
+**accepted (by default; implemented in v1.1 Phase 4 — PROTO-01)**
 
 ## Context
 
@@ -44,17 +44,16 @@ of the missing part remains an open question in the Spec.
 
 PROTO-01 implements the closed-interface startup in Phase 4, together with
 the sync header and immediate-first-sync mechanics it needs. The separate
-startup wait for an empty-disk node is decided in ADR 0006. The Phase 4
-agent must weigh this decision before implementation: rule (6) was accepted
-by default and may be reopened at the Phase 4 discussion.
+startup wait for an empty-disk node is decided in ADR 0006. Rule (6) was
+accepted by default and is implemented as specified: a listed-but-unarrived
+key answers `Unavailable` while the interface remains closed.
 
 ## Links
 
 - Source: docs/reviews/2026-11-19-v1.0/REVIEW.md §14 row 5 (rule 6 accepted
   by default per SPEC-02; wording mirrors the SPEC-02 acceptance
   parenthetical, .planning/REQUIREMENTS.md)
-- Registry rows (docs/SPEC-DEVIATIONS.md), the S-08 family closing as
-  fixed-in-v1.1(PROTO-01) with this ADR in its link column: S-HLC-04,
-  S-ALG-RC-05, S-ALG-ST-06, S-PROTO-18
+- Registry rows (docs/SPEC-DEVIATIONS.md), implemented in v1.1 with this ADR
+  in their link column: S-HLC-04, S-ALG-RC-05, S-ALG-ST-06, S-PROTO-18
 - Informs: PROTO-01 (the interface stays closed until the full key list
   arrives; the 14.5(6) `Unavailable` rule is part of its acceptance)

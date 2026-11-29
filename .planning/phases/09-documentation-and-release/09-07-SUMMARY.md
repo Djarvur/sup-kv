@@ -3,6 +3,7 @@ phase: 09-documentation-and-release
 plan: 07
 subsystem: documentation-and-deploy
 tags: [deployment-guide, systemd-unit, ci-smoke, doc-anchor-tests, executable-docs, m16, docs-03, tdd]
+requirements-completed: [DOCS-03]
 
 requires:
   - phase: 09-documentation-and-release (09-01…09-06)

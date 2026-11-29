@@ -195,6 +195,47 @@ func TestSpecDeviationsNoUnclosedRows(t *testing.T) {
 	}
 }
 
+// TestSpecDeviationsStructure pins the trace-matching section layout and a
+// non-empty Links cell for every row. Closure alone is not enough: a row with
+// no evidence, or a folded section, makes the registry less auditable even
+// while its status says implemented.
+func TestSpecDeviationsStructure(t *testing.T) {
+	t.Parallel()
+	raw, err := os.ReadFile(specDeviationsDocPath)
+	if err != nil {
+		t.Fatalf("read %s: %v", specDeviationsDocPath, err)
+	}
+	wantHeadings := []string{
+		"Data model",
+		"Record versions",
+		"Exchange protocol — common rules, Hello, DataReplication, Ack, DataRequest, DataSync",
+		"Algorithms — Startup",
+		"Algorithms — Read, Create and Update, Delete",
+		"Algorithms — Replication, Retransmission, Recovery",
+		"Exchange scenarios",
+		"Persistence",
+		"Storage semantics and client responses",
+		"Failure behavior",
+		"Availability and single point of failure",
+		"Parameters",
+		"Impact",
+	}
+	matches := regexp.MustCompile(`(?m)^### (.+)$`).FindAllStringSubmatch(string(raw), -1)
+	if len(matches) != len(wantHeadings) {
+		t.Fatalf("%s has %d section headings, want %d — the trace-matching layout must stay 1:1", specDeviationsDocPath, len(matches), len(wantHeadings))
+	}
+	for i, want := range wantHeadings {
+		if got := matches[i][1]; got != want {
+			t.Fatalf("heading %d = %q, want %q", i+1, got, want)
+		}
+	}
+	for _, row := range parseRegistryRows(string(raw)) {
+		if strings.TrimSpace(row.links) == "" || strings.TrimSpace(row.links) == "—" {
+			t.Fatalf("row %s has no Links evidence — every implemented or accepted row must name its code, ADR or decision source", row.id)
+		}
+	}
+}
+
 // registryAuditor resolves registry citations against the working tree,
 // reading each cited file once.
 type registryAuditor struct {

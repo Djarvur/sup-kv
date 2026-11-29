@@ -2,6 +2,9 @@
 # nightly 1000-seed chaos sweep, the bench smoke, the assert-red Critical run,
 # the 20x R-01 documented-scale evidence run, the race soak, the
 # documented-scale real-socket stand, and deep fuzzing.
+# Acceptance owner for XPORT-01/TEST-16: the red-r01-x20 job below. A manual
+# workflow_dispatch on master runs the same evidence path; the dispatch input
+# scales only the fresh-seed chaos batch.
 # PR CI (ci.yml) keeps its fast gate; the heavy jobs live here only.
 #
 # Every job pins the same actions ci.yml uses (checkout@v7, setup-go@v7 with

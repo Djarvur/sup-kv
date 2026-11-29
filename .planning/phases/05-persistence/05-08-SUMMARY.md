@@ -193,7 +193,14 @@ Every RED target compiled and failed on its planned assertion; no build, fixture
 
 ## Issues Encountered
 
-None. `make lint` is clean and `go test -race -cover ./...` is green, including the 218 s `internal/app/repl` suite and the process-level stand tests. The frozen `TestEngine_blockingSaveHoldsSet` stayed green and unedited.
+None in the implementation. **Milestone-audit clarification (2026-11-29):** the
+T-08.1 truth originally said a timed-out write stays "installed and dirty". A
+read-only probe confirmed the record stays installed but the dirty epoch is false
+once `capture` has handed it to the covering dump. That is the intended capture
+invariant: dirty tracks changes beyond the in-flight dump, not durability. The
+plan truth now says "installed and unconfirmed; capture clears the dirty epoch".
+No production code changed. `make lint` is clean and `go test -race -cover ./...`
+is green; the frozen `TestEngine_blockingSaveHoldsSet` stayed green and unedited.
 
 ## User Setup Required
 
