@@ -337,9 +337,9 @@ func TestReleaseBodyPolicy(t *testing.T) {
 	if !disabled.MatchString(config) {
 		t.Fatalf("%s must set changelog.disable: true so no generated commit section is appended", releaseConfigPath)
 	}
-	for _, anchor := range []string{"header: '{{ $full := mustReadFile \"CHANGELOG.md\" }}", "## [1.1.0]"} {
+	for _, anchor := range []string{"header: '{{ $full := mustReadFile \"CHANGELOG.md\" }}", "## [1.1.1]"} {
 		if !strings.Contains(config, anchor) {
-			t.Fatalf("%s lost release-body anchor %q — the hand-written 1.1.0 slice must remain the complete body", releaseConfigPath, anchor)
+			t.Fatalf("%s lost release-body anchor %q — the hand-written 1.1.1 slice must remain the complete body", releaseConfigPath, anchor)
 		}
 	}
 }

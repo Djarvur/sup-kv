@@ -74,10 +74,10 @@ release:
   # Release body carries neither the [Unreleased] skeleton nor any prior
   # release section (DOC-24). The func map binds `split` to
   # `strings.Split(s, sep)` — content first, heading marker second — so
-  # $p1[1] is everything after the `## [1.1.0]` heading and $p2[0] is that
+  # $p1[1] is everything after the `## [1.1.1]` heading and $p2[0] is that
   # text up to the next `\n## [` section heading; printf re-attaches the
   # heading marker. Fails loudly if CHANGELOG.md is missing.
   # BUMP POINTS: on the next release replace both version markers — the
-  # `## [1.1.0]` split marker and the `\n## [1.0.0]` stop marker — with the
+  # `## [1.1.1]` split marker and the `\n## [1.1.0]` stop marker — with the
   # new current-version heading and the version it demotes.
-  header: '{{ $full := mustReadFile "CHANGELOG.md" }}{{ $p1 := split $full "## [1.1.0]" }}{{ $p2 := split (index $p1 1) "\n## [1.0.0]" }}{{ printf "## [1.1.0]%s" (index $p2 0) }}'
+  header: '{{ $full := mustReadFile "CHANGELOG.md" }}{{ $p1 := split $full "## [1.1.1]" }}{{ $p2 := split (index $p1 1) "\n## [1.1.0]" }}{{ printf "## [1.1.1]%s" (index $p2 0) }}'
