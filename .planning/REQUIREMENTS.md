@@ -283,7 +283,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | PERF-06 | Phase 8 | Complete |
 | DOCS-01 | Phase 9 | Complete |
 | DOCS-02 | Phase 9 | Complete |
-| DOCS-03 | Phase 9 | Pending |
+| DOCS-03 | Phase 9 | Complete |
 | DOCS-04 | Phase 9 | Complete |
 | DOCS-05 | Phase 9 | Complete |
 | DOCS-06 | Phase 9 | Complete |
