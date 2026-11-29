@@ -22,10 +22,10 @@ progress:
 
 ## Project Reference
 
-See: .planning/PROJECT.md (updated 2026-11-19)
+See: .planning/PROJECT.md (updated 2026-11-29)
 
 **Core value:** Every node stays writable at all times with no coordination, and a write confirmed to a client is never lost.
-**Current focus:** Phase 9 — Documentation and Release
+**Current focus:** Milestone v1.1 complete — ready to close
 
 ## Current Position
 
@@ -41,7 +41,7 @@ Progress: [██████████] 100%
 
 **Velocity:**
 - v1.0 (archived): 38 plans, 7 phases — avg ~10 min/plan; full per-plan history in [milestones/v1.0-ROADMAP.md](milestones/v1.0-ROADMAP.md)
-- v1.1: no plans executed yet
+- v1.1: 105 plans, 9 phases — v1.1.0 released 2026-11-28; verification-audit patch v1.1.1 released 2026-11-29
 
 **By Phase:**
 
@@ -175,6 +175,11 @@ Progress: [██████████] 100%
 
 Decisions are logged in PROJECT.md Key Decisions table.
 Recent decisions affecting current work:
+- [Phase 09]: The deviation registry is a machine-checked contract: 167 rows, zero unclosed statuses, 722 resolving citations; all 52 M-rows have a recorded disposition.
+- [Phase 09]: Documentation is the as-built contract: CONFIGURATION/FORMATS/DEPLOYMENT/API/OPERATIONS/ARCHITECTURE/SIMULATOR plus the ADR index are anchored by tests; release archives carry all 26 docs pages (32 entries total).
+- [Phase 09]: Release bodies contain only the hand-written CHANGELOG section (`changelog.disable: true`) and are verified by complete-body comparison, not forbidden-substring checks.
+- [Phase 09]: Post-release verification findings ship as a patch, not a silent change to an existing version's bytes — v1.1.1 carries the complete archives and corrected guidance; v1.1.0 links to it.
+- [Phase 09]: Nyquist validation is honestly partial: all 33 tasks have automated verify, with three task-level manual boundaries plus metric meaning/alert prose; no claim of full automation.
 
 - Roadmap: v1.1 phase structure follows v1.0 review section 15, maintainer-confirmed 2026-11-19 — red tests (Phase 2) precede fixes (Phases 3-5); no deviation from the confirmed composition
 - Roadmap: phase numbers reset to 1 for v1.1 (`--reset-phase-numbers`); v1.0 phases 1-7 are archived history under milestones/v1.0-phases/
@@ -578,8 +583,8 @@ None yet.
 
 ### Blockers/Concerns
 
-- Carried from v1.0: server-side branch-protection ruleset still deferred (org-plan 403); re-apply path recorded in docs/setup/branch-protection.md — revisit at the v1.0.1+/ruleset window noted in PROJECT.md
-- Carried from v1.0: macOS quickstart is option-b (Linux CI-verified + marked darwin loud-skip); v1.1 DOCS-09 must keep the pair working and DOCS-10 demotes darwin to development-only (14.10)
+- **Resolved (2026-11-29):** server-side branch-protection ruleset is enforced; the by-id command was executed and its exact output recorded in docs/setup/branch-protection.md (Phase 9 M-51).
+- **Resolved (2026-11-29):** macOS quickstart remains the ratified option-b (Linux CI-verified + marked darwin loud-skip); darwin is development-only in README and release archives (14.10). The native macos-15 CI gate runs vet/race tests; the quickstart pair itself remains a named manual boundary.
 - **03-12 halt resolved (2026-11-22):** the `powersave`-governor miss was cleared at `performance` — the burst measurement window was aligned with the documented acceptance (commit `6c17db3`), the full runner is 7/7 OK with mutants killed (`red-evidence/20261121T225048Z`), and R-01/R-02 burst/drain are green. 03-13 executed and closed the phase; no blocker remains.
 - **Nightly 20/20 observation:** XPORT-01's 20x evidence is the first scheduled `red-r01-x20` run. If it exceeds the 120-minute job budget, the finding is recorded and the budget raised — the count stays 20.
 
@@ -593,7 +598,7 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-11-28T17:41:12.237Z
-Stopped at: Phase 9 complete — all phases complete
+Last session: 2026-11-29T09:53:56.000Z
+Stopped at: Milestone v1.1 complete — all 9 phases and 105 plans done; v1.1.1 released
 Resume file: None
-Next action: Run Phase 9 verification and milestone close-out for the shipped v1.1.0 release
+Next action: Close milestone v1.1 (/gsd:complete-milestone v1.1)
