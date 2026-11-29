@@ -290,7 +290,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | DOCS-07 | Phase 9 | Complete |
 | DOCS-08 | Phase 9 | Complete |
 | DOCS-09 | Phase 9 | Complete |
-| DOCS-10 | Phase 9 | Complete | |
+| DOCS-10 | Phase 9 | Complete |
 
 **Coverage:**
 - v1.1 requirements: 83 total

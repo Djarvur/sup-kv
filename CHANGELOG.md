@@ -7,6 +7,32 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.1.2] - 2026-11-29
+
+Audit patch after the milestone verification sweep: the spec-deviation registry,
+operator references and scheduled acceptance workflow now match the shipped tree,
+and the release archives carry those corrections.
+
+### Fixed
+
+- Restored the registry's 13 trace-matching sections, including `Exchange scenarios`,
+  and added code/ADR/decision links for S-PERS-06 and S-SEM-03. A structural test now
+  pins every heading and rejects empty Links cells; 736 citations resolve across
+  167 rows.
+- Corrected the multi-node reference: the four replication queue counters are
+  published metrics, and listing drift increments `DriftWarnings` once per offending
+  DataSync part. A new as-built document test rejects the stale handoff prose.
+- Clarified confirmation-timeout semantics: a timed-out write stays installed and
+  unconfirmed; `capture` clears the dirty epoch because the covering dump is in flight.
+- Corrected residual operator and package documentation: explicit monotone dump-failure
+  class counters, full-rollback snapshot behavior, and ADR 0005's implemented status.
+- Re-registered the scheduled heavy-workflow on the default branch. The workflow now
+  appears as active in GitHub Actions and owns the nightly R-01 ×20, race, fuzz,
+  chaos, benchmark and real-socket acceptance runs.
+- Refreshed Phase 1–6 and 8 verification reports against the final tree; all nine
+  phase verifications pass. DOCS-03 is recorded in its plan summary's completed
+  requirements.
+
 ## [1.1.1] - 2026-11-29
 
 Patch release following the v1.1.0 verification audit: release archives now carry the
@@ -153,7 +179,8 @@ coordination, and a write confirmed to a client is never lost.
   real two-process runs, plus benchmarks for dump throughput, replication
   bursts and confirmation latency under load
 
-[Unreleased]: https://github.com/Djarvur/sup-kv/compare/v1.1.1...HEAD
+[Unreleased]: https://github.com/Djarvur/sup-kv/compare/v1.1.2...HEAD
+[1.1.2]: https://github.com/Djarvur/sup-kv/releases/tag/v1.1.2
 [1.1.1]: https://github.com/Djarvur/sup-kv/releases/tag/v1.1.1
 [1.1.0]: https://github.com/Djarvur/sup-kv/releases/tag/v1.1.0
 [1.0.0]: https://github.com/Djarvur/sup-kv/releases/tag/v1.0.0
